@@ -55,11 +55,11 @@ public partial class PageInstanceLeft : MyPageLeft, IRefreshable, IComponentConn
 		}
 	}
 
-	private void PageCheck(FrameworkElement sender, ModBase.RouteEventArgs e)
+	private void PageCheck(object sender, ModBase.RouteEventArgs e)
 	{
-		if (sender.Tag != null)
+		if (sender is FrameworkElement { Tag: not null } item)
 		{
-			PageChange((FormMain.PageSubType)checked((int)Math.Round(ModBase.Val(RuntimeHelpers.GetObjectValue(sender.Tag)))));
+			PageChange((FormMain.PageSubType)checked((int)Math.Round(ModBase.Val(RuntimeHelpers.GetObjectValue(item.Tag)))));
 		}
 	}
 
@@ -193,48 +193,15 @@ public partial class PageInstanceLeft : MyPageLeft, IRefreshable, IComponentConn
 			((RedoableWorkerBase<Java>)(object)CurrentJavaWorker).Start(default(CancellationToken), (ProgressProvider)null);
 		}
 	}
-	[CompilerGenerated]
+
 	private void WireEvents()
 	{
-		if (ItemOverall != null)
+		foreach (MyListItem item in new[] { ItemOverall, ItemSetup, ItemMod, ItemModDisabled, ItemExport })
 		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
+			if (item != null)
 			{
-				PageCheck((FrameworkElement)a0, a1);
-			};
-			ItemOverall.Check += obj;
-		}
-		if (ItemSetup != null)
-		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
-			{
-				PageCheck((FrameworkElement)a0, a1);
-			};
-			ItemSetup.Check += obj;
-		}
-		if (ItemMod != null)
-		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
-			{
-				PageCheck((FrameworkElement)a0, a1);
-			};
-			ItemMod.Check += obj;
-		}
-		if (ItemModDisabled != null)
-		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
-			{
-				PageCheck((FrameworkElement)a0, a1);
-			};
-			ItemModDisabled.Check += obj;
-		}
-		if (ItemExport != null)
-		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
-			{
-				PageCheck((FrameworkElement)a0, a1);
-			};
-			ItemExport.Check += obj;
+				item.Check += PageCheck;
+			}
 		}
 	}
 }

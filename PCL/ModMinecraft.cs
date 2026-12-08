@@ -2185,7 +2185,6 @@ public sealed class ModMinecraft
 					}
 					result = dictionary;
 					break;
-					continue;
 					end_IL_057e:
 					break;
 				}

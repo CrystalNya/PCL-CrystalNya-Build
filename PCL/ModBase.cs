@@ -554,8 +554,6 @@ public static class ModBase
 	{
 		public string _0024VB_0024Local_Query;
 
-		public Func<string, double> _0024I0;
-
 		public _Closure_0024__39_002D0(_Closure_0024__39_002D0 arg0)
 		{
 			if (arg0 != null)
@@ -597,8 +595,6 @@ public static class ModBase
 	{
 		public string _0024VB_0024Local_QueryPart;
 
-		public Func<string, bool> _0024I2;
-
 		public _Closure_0024__42_002D1(_Closure_0024__42_002D1<_0024CLS0> arg0)
 		{
 			if (arg0 != null)
@@ -618,11 +614,11 @@ public static class ModBase
 		}
 	}
 
-	public const string VersionBaseName = "1.1.0";
+	public const string VersionBaseName = "1.1.1";
 
 	public const string CommitHash = "";
 
-	public const int VersionCode = 409;
+	public const int VersionCode = 410;
 
 	public const string VersionDisplay = BuildTypeDisplay + " " + VersionBaseName;
 

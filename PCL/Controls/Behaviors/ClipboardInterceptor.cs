@@ -19,7 +19,6 @@ public sealed class ClipboardInterceptor
 	internal sealed class _Closure_0024__
 	{
 		public static readonly _Closure_0024__ _0024I;
-		public static Func<DataGridCellInfo, object> _0024I15_002D0;
 		public static Func<DataGridCellInfo, string> _0024I15_002D1;
 		static _Closure_0024__()
 		{

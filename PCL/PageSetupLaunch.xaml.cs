@@ -26,19 +26,13 @@ public partial class PageSetupLaunch : MyPageRight, IComponentConnector
 {
 	[Serializable]
 	[CompilerGenerated]
-	internal new sealed class _Closure_0024__
+	internal sealed class _Closure_0024__
 	{
 		public static readonly _Closure_0024__ _0024I;
 
-		public static Func<FileInfo, bool> _0024I17_002D0;
-
 		public static MouseButtonEventHandler _0024I18_002D0;
 
-		public static VB_0024AnonymousDelegate_10 _0024I18_002D1;
-
 		public static MyListItem.ClickEventHandler _0024IR18_002D2;
-
-		public static MouseButtonEventHandler _0024I18_002D6;
 
 		static _Closure_0024__()
 		{

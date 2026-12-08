@@ -22,8 +22,6 @@ public class Settings
 	[CompilerGenerated]
 	private static Dictionary<string, object> _0024STATIC_0024Get_0024021CE128798_0024ForcedSettings;
 
-	[CompilerGenerated]
-	private static byte[] desInitialVector = new byte[8];
 	public enum Sources
 	{
 		Normal,

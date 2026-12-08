@@ -327,8 +327,6 @@ public sealed class ModNet
 
 		private long ConnectTime;
 
-		private const long FilePieceLimit = 262144L;
-
 		public readonly object LockState;
 
 		public readonly object LockChain;
@@ -1497,7 +1495,6 @@ public sealed class ModNet
 					continue;
 				}
 				throw ProjectData.CreateProjectError(-2146828237);
-				continue;
 				end_IL_0000_3:
 				break;
 			}
@@ -1866,7 +1863,6 @@ public sealed class ModNet
 						continue;
 					}
 					throw ProjectData.CreateProjectError(-2146828237);
-					continue;
 					end_IL_0000_3:
 					break;
 				}
@@ -2864,8 +2860,6 @@ public sealed class ModNet
 
 		public Exception _0024VB_0024Local_RequestEx;
 
-		public ThreadStart _0024I0;
-
 		public _Closure_0024__3_002D0(_Closure_0024__3_002D0 arg0)
 		{
 			if (arg0 != null)
@@ -2910,8 +2904,6 @@ public sealed class ModNet
 	internal sealed class _Closure_0024__34_002D0
 	{
 		public IEnumerable<int> _0024VB_0024Local_UsedPorts;
-
-		public Func<int, bool> _0024I0;
 
 		public _Closure_0024__34_002D0(_Closure_0024__34_002D0 arg0)
 		{

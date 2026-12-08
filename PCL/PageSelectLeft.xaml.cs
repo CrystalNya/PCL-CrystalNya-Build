@@ -48,7 +48,7 @@ public partial class PageSelectLeft : MyPageLeft, IRefreshable, IComponentConnec
 	}
 
 	[CompilerGenerated]
-	internal new sealed class _Closure_0024__7_002D0
+	internal sealed class _Closure_0024__7_002D0
 	{
 		public string _0024VB_0024Local_FolderPath;
 
@@ -244,7 +244,6 @@ public partial class PageSelectLeft : MyPageLeft, IRefreshable, IComponentConnec
 		Loaded += PageSelectLeft_Loaded;
 		IsFirstLoad = true;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void PageSelectLeft_Initialized(object sender, EventArgs e)
@@ -940,15 +939,6 @@ public partial class PageSelectLeft : MyPageLeft, IRefreshable, IComponentConnec
 				TriggerShowAnimation();
 			}
 		});
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 }

@@ -68,8 +68,6 @@ public partial class PageSpeedLeft : MyPageLeft, IComponentConnector
 
 		public PageSpeedLeft _0024VB_0024Me;
 
-		public Action _0024I3;
-
 		public _Closure_0024__6_002D1(_Closure_0024__6_002D1 arg0)
 		{
 			if (arg0 != null)
@@ -84,8 +82,6 @@ public partial class PageSpeedLeft : MyPageLeft, IComponentConnector
 		}
 	}
 
-	private const int WatcherInterval = 300;
-
 	private bool IsLoad;
 
 	private readonly Dictionary<string, MyCard> RightCards;
@@ -96,7 +92,6 @@ public partial class PageSpeedLeft : MyPageLeft, IComponentConnector
 		IsLoad = false;
 		RightCards = new Dictionary<string, MyCard>();
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -407,15 +402,6 @@ public partial class PageSpeedLeft : MyPageLeft, IComponentConnector
 		if (ModMain.FrmSpeedRight.PanMain.Children.Count == 0 && ModMain.FrmMain.PageCurrent == FormMain.PageType.TaskManager)
 		{
 			ModMain.FrmMain.PageBack();
-		}
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
 		}
 	}
 

@@ -38,11 +38,7 @@ public partial class MyLoading : Grid, IComponentConnector
 
 	private string _TextError;
 
-	private bool IsLooping;
-
 	private bool ErrorAnimationWaiting;
-
-	private bool IsMouseDown;
 
 	public bool AutoRun { get; set; }
 
@@ -200,9 +196,6 @@ public partial class MyLoading : Grid, IComponentConnector
 			RefreshState();
 		};
 		MouseLeftButtonUp += Button_MouseUp;
-		MouseLeftButtonDown += Button_MouseDown;
-		MouseLeave += Button_MouseLeave;
-		MouseLeftButtonUp += Button_MouseLeave;
 		AutoRun = true;
 		Uuid = ModBase.GetUuid();
 		_ShowProgress = false;
@@ -212,9 +205,7 @@ public partial class MyLoading : Grid, IComponentConnector
 		_OuterState = MyLoadingState.Unloaded;
 		_InnerState = MyLoadingState.Unloaded;
 		HasAnimation = true;
-		IsLooping = false;
 		ErrorAnimationWaiting = false;
-		IsMouseDown = false;
 		InitializeComponent();
 		// 2.14：Win11 圆环用代码创建（自定义元素放在 XAML 里会参与布局推算，直接挂到 Canvas 宿主上更可控）
 		RingSpinner = new ArcRing();
@@ -374,15 +365,6 @@ public partial class MyLoading : Grid, IComponentConnector
 		Click?.Invoke(RuntimeHelpers.GetObjectValue(sender), e);
 	}
 
-	private void Button_MouseDown(object sender, MouseButtonEventArgs e)
-	{
-		IsMouseDown = true;
-	}
-
-	private void Button_MouseLeave(object sender, object e)
-	{
-		IsMouseDown = false;
-	}
 	[CompilerGenerated]
 	private void WireEvents()
 	{

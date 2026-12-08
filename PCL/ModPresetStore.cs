@@ -213,15 +213,6 @@ internal static class ModPresetStore
 		}
 	}
 
-	internal static bool RemoveMod(string presetName, ModPresetEntry entry)
-	{
-		if (entry == null)
-		{
-			throw new ArgumentNullException(nameof(entry));
-		}
-		return RemoveMods(presetName, new[] { entry });
-	}
-
 	internal static bool RemoveMods(string presetName, IReadOnlyCollection<ModPresetEntry> entries)
 	{
 		if (entries == null)

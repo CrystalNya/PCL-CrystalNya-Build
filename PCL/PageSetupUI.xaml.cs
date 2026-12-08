@@ -711,16 +711,6 @@ public partial class PageSetupUI : MyPageRight, IComponentConnector
 
 	}
 
-	private void HiddenOtherNet(object sender, bool user)
-	{
-		if (user && Settings.Get<bool>("UiHiddenOtherAbout") && Settings.Get<bool>("UiHiddenOtherTest"))
-		{
-			CheckHiddenOtherAbout.Checked = false;
-			CheckHiddenOtherTest.Checked = false;
-
-		}
-	}
-
 	private void HiddenHint(object sender, bool user)
 	{
 		if (Conversions.ToBoolean(ModAnimation.AniControlEnabled == 0 && Conversions.ToBoolean(NewLateBinding.LateGet(sender, null, "Checked", new object[0], null, null, null))))

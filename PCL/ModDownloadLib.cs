@@ -79,65 +79,9 @@ public sealed class ModDownloadLib
 	{
 		public static readonly _Closure_0024__ _0024I;
 
-		public static MyIconButton.ClickEventHandler _0024IR5_002D1;
-
-		public static MyIconButton.ClickEventHandler _0024IR5_002D2;
-
-		public static MyIconButton.ClickEventHandler _0024IR6_002D3;
-
-		public static MyIconButton.ClickEventHandler _0024IR6_002D4;
-
-		public static MyIconButton.ClickEventHandler _0024IR6_002D5;
-
-		public static Func<ModLoader.LoaderBase, bool> _0024I13_002D2;
-
-		public static Func<ModLoader.LoaderBase, bool> _0024I13_002D3;
-
 		public static Func<ModLoader.LoaderBase, bool> _0024I13_002D4;
 
-		public static MyIconButton.ClickEventHandler _0024IR16_002D8;
-
-		public static MyIconButton.ClickEventHandler _0024IR17_002D9;
-
-		public static MyIconButton.ClickEventHandler _0024IR17_002D10;
-
-		public static MyIconButton.ClickEventHandler _0024IR23_002D11;
-
-		public static MyIconButton.ClickEventHandler _0024IR24_002D12;
-
-		public static MyIconButton.ClickEventHandler _0024IR24_002D13;
-
-		public static Func<string, bool> _0024I28_002D2;
-
-		public static Func<ModLoader.LoaderBase, bool> _0024I30_002D4;
-
-		public static Func<ModLoader.LoaderBase, bool> _0024I30_002D5;
-
 		public static Func<ModLoader.LoaderBase, bool> _0024I30_002D6;
-
-		public static Func<string, DirectoryInfo> _0024I30_002D9;
-
-		public static Func<DirectoryInfo, bool> _0024I30_002D10;
-
-		public static Func<DirectoryInfo, string> _0024I30_002D11;
-
-		public static Func<string, bool> _0024I32_002D1;
-
-		public static MyIconButton.ClickEventHandler _0024IR33_002D16;
-
-		public static MyIconButton.ClickEventHandler _0024IR33_002D17;
-
-		public static MyIconButton.ClickEventHandler _0024IR34_002D18;
-
-		public static Action _0024I37_002D0;
-
-		public static MyIconButton.ClickEventHandler _0024IR42_002D19;
-
-		public static MyIconButton.ClickEventHandler _0024IR42_002D20;
-
-		public static MyIconButton.ClickEventHandler _0024IR43_002D21;
-
-		public static Func<string, string> _0024I57_002D0;
 
 		static _Closure_0024__()
 		{
@@ -1438,10 +1382,6 @@ public sealed class ModDownloadLib
 			Task.Output = new List<ModNet.NetFile> { ModDownload.DlClientJarGet(new ModMinecraft.McInstance(_0024VB_0024Local_VersionFolder), ReturnNothingOnFileUseable: false) };
 		}
 	}
-
-	private const string McDownloadClientLibName = "下载原版支持库文件";
-
-	private const string McDownloadClientJsonName = "下载原版 json 文件";
 
 	private static bool IsForgeRecommendedRefreshed = false;
 

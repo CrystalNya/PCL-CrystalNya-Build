@@ -515,7 +515,6 @@ public partial class MyListItem : Grid, IMyRadio, IComponentConnector
 		IsMouseDown = false;
 		IsMouseOverAnimationEnabled = true;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void OnSizeChanged()
@@ -923,15 +922,6 @@ public partial class MyListItem : Grid, IMyRadio, IComponentConnector
 	public override string ToString()
 	{
 		return Title;
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 }

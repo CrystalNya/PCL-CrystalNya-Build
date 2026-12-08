@@ -93,7 +93,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 	}
 
 	[CompilerGenerated]
-	internal new sealed class _Closure_0024__20_002D0
+	internal sealed class _Closure_0024__20_002D0
 	{
 		public string _0024VB_0024Local_Extension;
 
@@ -156,8 +156,6 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		public string _0024VB_0024Local_PathMods;
 
 		public _Closure_0024__39_002D0 _0024VB_0024NonLocal__0024VB_0024Closure_2;
-
-		public Action _0024I2;
 
 		public _Closure_0024__39_002D1(_Closure_0024__39_002D1 arg0)
 		{

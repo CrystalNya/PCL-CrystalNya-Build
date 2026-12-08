@@ -139,7 +139,6 @@ public partial class MyButton : Border, IComponentConnector
 		_ColorType = ColorState.Normal;
 		IsMouseDown = false;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void RefreshColor(object obj = null, object e = null)
@@ -197,24 +196,6 @@ public partial class MyButton : Border, IComponentConnector
 		}
 	}
 
-	private void Button_KeyDown(object sender, KeyEventArgs e)
-	{
-		if (!IsEnabled || !IsKeyboardFocused || (e.Key != Key.Space && e.Key != Key.Enter) ||
-			Keyboard.Modifiers != ModifierKeys.None)
-		{
-			return;
-		}
-		e.Handled = true;
-		if (!e.IsRepeat)
-		{
-			InvokeClick(sender, new MouseButtonEventArgs(Mouse.PrimaryDevice, e.Timestamp, MouseButton.Left)
-			{
-				RoutedEvent = MouseLeftButtonUpEvent,
-				Source = this
-			});
-		}
-	}
-
 	private void InvokeClick(object sender, MouseButtonEventArgs e)
 	{
 		Logger.Info($"按下按钮：{Text}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Controls\\MyButton.xaml.vb");
@@ -251,15 +232,6 @@ public partial class MyButton : Border, IComponentConnector
 			ModAnimation.AaDoubleTo(transform, ScaleTransform.ScaleXProperty, scale, time),
 			ModAnimation.AaDoubleTo(transform, ScaleTransform.ScaleYProperty, scale, time)
 		}, "MyButton Scale " + Uuid);
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 }

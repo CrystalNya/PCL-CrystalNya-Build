@@ -236,7 +236,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="_backup_original\**" />
-    <Compile Remove="deps\**" />
     <None Remove="_backup_original\**" />
   </ItemGroup>
   <ItemGroup>

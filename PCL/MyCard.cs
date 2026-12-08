@@ -78,10 +78,6 @@ public class MyCard : Grid
 
 	private const double DefaultCornerRadius = 9.0;
 
-	private const double DropShadowIdleOpacity = 0.07;
-
-	private const double DropShadowHoverOpacity = 0.4;
-
 	private bool IsHeightAnimating;
 
 	private double ActualUsedHeight;

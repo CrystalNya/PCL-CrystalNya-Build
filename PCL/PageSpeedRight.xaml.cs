@@ -20,21 +20,11 @@ public partial class PageSpeedRight : MyPageRight, IComponentConnector
 			Init();
 		};
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void Init()
 	{
 		PanBack.ScrollToHome();
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 	}

@@ -151,7 +151,6 @@ public partial class MyRadioButton : Border, IComponentConnector
 		_ColorType = ColorState.White;
 		IsMouseDown = false;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	public void SetChecked(bool value, bool raiseByMouse, bool anime)
@@ -425,15 +424,6 @@ public partial class MyRadioButton : Border, IComponentConnector
 			Exception ex2 = ex;
 			Logger.Warn(ex2, "刷新单选按钮颜色出错", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Controls\\MyRadioButton.xaml.vb");
 			ProjectData.ClearProjectError();
-		}
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
 		}
 	}
 

@@ -1,42 +1,23 @@
 using Newtonsoft.Json.Linq;
 using System;
-using Newtonsoft.Json.Linq;
 using System.CodeDom.Compiler;
-using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
-using Newtonsoft.Json.Linq;
 using System.Collections.ObjectModel;
-using Newtonsoft.Json.Linq;
 using System.Diagnostics;
-using Newtonsoft.Json.Linq;
 using System.IO;
-using Newtonsoft.Json.Linq;
 using System.Linq;
-using Newtonsoft.Json.Linq;
 using System.Runtime.CompilerServices;
-using Newtonsoft.Json.Linq;
 using System.Threading;
-using Newtonsoft.Json.Linq;
 using System.Windows;
-using Newtonsoft.Json.Linq;
 using System.Windows.Controls;
-using Newtonsoft.Json.Linq;
 using System.Windows.Input;
-using Newtonsoft.Json.Linq;
 using System.Windows.Markup;
-using Newtonsoft.Json.Linq;
 using System.Windows.Shapes;
-using Newtonsoft.Json.Linq;
 using System.Windows.Threading;
-using Newtonsoft.Json.Linq;
 using CrystalNyaCore;
-using Newtonsoft.Json.Linq;
 using CrystalNyaCore.Extensions;
-using Newtonsoft.Json.Linq;
 using Microsoft.VisualBasic.CompilerServices;
-using Newtonsoft.Json.Linq;
 using PCL.My;
-using Newtonsoft.Json.Linq;
 using PCLCS;
 
 namespace PCL;
@@ -46,19 +27,11 @@ public partial class PageInstanceSetup : MyPageRight, IComponentConnector
 {
 	[Serializable]
 	[CompilerGenerated]
-	internal new sealed class _Closure_0024__
+	internal sealed class _Closure_0024__
 	{
 		public static readonly _Closure_0024__ _0024I;
 
-		public static Func<string, Version> _0024I2_002D1;
-
-		public static Func<string, string> _0024I2_002D0;
-
-		public static Func<FileInfo, bool> _0024I12_002D0;
-
 		public static MouseButtonEventHandler _0024I23_002D0;
-
-		public static MouseButtonEventHandler _0024I23_002D4;
 
 		static _Closure_0024__()
 		{
@@ -1185,51 +1158,7 @@ public partial class PageInstanceSetup : MyPageRight, IComponentConnector
 				}
 			}
 	}
-	// 2.14 特性：未安装的组件默认给出该 MC 版本下当前可用的最新组件版本，避免要人手打版本号
-	private string BestComponentVersion(McComponentType Type)
-	{
-		try
-		{
-			string vanilla = PageInstanceLeft.Instance.Version.VanillaName;
-			ModBase.LoadState finished = ModBase.LoadState.Finished;
-			switch (Type)
-			{
-			case McComponentType.Forge:
-				// Forge 的具体版本要按 MC 版本单独取，静态列表里只有 MC 版本
-				if (ModDownload.DlForgeVersionLoader.State == finished && ModDownload.DlForgeVersionLoader.Output != null && Operators.CompareString(ModDownload.DlForgeVersionLoader.Input, vanilla, TextCompare: false) == 0)
-				{
-					return ModDownload.DlForgeVersionLoader.Output.Where((ModDownload.DlForgeVersionEntry v) => Operators.CompareString(v.Inherit, vanilla, TextCompare: false) == 0 && Operators.CompareString(v.Category, "universal", TextCompare: false) != 0 && Operators.CompareString(v.Category, "client", TextCompare: false) != 0 && !string.IsNullOrEmpty(v.VersionName)).OrderByDescending((ModDownload.DlForgeVersionEntry v) => v.Version).Select((ModDownload.DlForgeVersionEntry v) => v.VersionName).FirstOrDefault();
-				}
-				break;
-			case McComponentType.NeoForge:
-				if (ModDownload.DlNeoForgeListLoader.State == finished && ModDownload.DlNeoForgeListLoader.Output.Value != null)
-				{
-					return ModDownload.DlNeoForgeListLoader.Output.Value.Where((ModDownload.DlNeoForgeListEntry v) => Operators.CompareString(v.Inherit, vanilla, TextCompare: false) == 0 && !v.IsBeta).Select((ModDownload.DlNeoForgeListEntry v) => v.VersionName).FirstOrDefault();
-				}
-				break;
-			case McComponentType.OptiFine:
-				if (ModDownload.DlOptiFineListLoader.State == finished && ModDownload.DlOptiFineListLoader.Output.Value != null)
-				{
-					return ModDownload.DlOptiFineListLoader.Output.Value.Where((ModDownload.DlOptiFineListEntry v) => Operators.CompareString(v.Inherit, vanilla, TextCompare: false) == 0).Select((ModDownload.DlOptiFineListEntry v) => v.DisplayName).FirstOrDefault();
-				}
-				break;
-			case McComponentType.Fabric:
-				// meta 的 loader 数组是扁平结构且不分 MC 版本，正式版在前、测试版在后
-				if (ModDownload.DlFabricListLoader.State == finished && ModDownload.DlFabricListLoader.Output.Value != null && ModDownload.DlFabricListLoader.Output.Value["loader"] is Newtonsoft.Json.Linq.JArray val)
-				{
-					return val.OfType<Newtonsoft.Json.Linq.JObject>().Where((JObject v) => Conversions.ToBoolean((v["stable"] ?? v["loader"]?["stable"] ?? new Newtonsoft.Json.Linq.JValue(true)).ToString())).Select((JObject v) => (v["version"] ?? v["loader"]?["version"] ?? new Newtonsoft.Json.Linq.JValue("")).ToString()).FirstOrDefault();
-				}
-				break;
-			}
-		}
-		catch (Exception ex)
-		{
-			ProjectData.SetProjectError(ex);
-			Logger.Warn(ex, "读取组件可用版本失败", (LogBehavior)1, "PCL\\PageInstanceSetup.xaml.cs");
-			ProjectData.ClearProjectError();
-		}
-		return null;
-	}
+
 	private void VersionComponentInstall(ModVersionComponent.McComponent Component)
 	{
 		// 2.14 语义：像下载页那样从现有版本列表里选，点条目直接安装
@@ -1260,7 +1189,6 @@ public partial class PageInstanceSetup : MyPageRight, IComponentConnector
 			return;
 		}
 		string version = entries[index.Value].Version;
-		string error;
 		// 弹窗关闭之后再启动安装任务，避免任务启动打断弹窗关闭动画
 		string pickedVersion = version;
 		System.Windows.Application.Current.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new System.Action(delegate

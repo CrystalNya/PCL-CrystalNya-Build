@@ -89,11 +89,11 @@ public partial class PageSetupLeft : MyPageLeft, IComponentConnector
 		return (ItemModPresets, FormMain.PageSubType.SetupModPresets);
 	}
 
-	private void PageCheck(MyListItem sender, EventArgs e)
+	private void PageCheck(object sender, ModBase.RouteEventArgs e)
 	{
-		if (sender.Tag != null)
+		if (sender is MyListItem { Tag: not null } item)
 		{
-			var id = (FormMain.PageSubType)checked((int)Math.Round(ModBase.Val(RuntimeHelpers.GetObjectValue(sender.Tag))));
+			var id = (FormMain.PageSubType)checked((int)Math.Round(ModBase.Val(RuntimeHelpers.GetObjectValue(item.Tag))));
 			if (ModMain.FrmMain?.PageCurrent?.Page != FormMain.PageType.Setup)
 			{
 				// FormMain will attach both pages after selecting the requested sidebar item.
@@ -214,34 +214,15 @@ public partial class PageSetupLeft : MyPageLeft, IComponentConnector
 			}
 		}
 	}
-	[CompilerGenerated]
+
 	private void WireEvents()
 	{
-		if (ItemLaunch != null)
+		foreach (MyListItem item in new[] { ItemLaunch, ItemUI, ItemSystem, ItemModPresets, ItemAccounts })
 		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
+			if (item != null)
 			{
-				PageCheck((MyListItem)a0, a1);
-			};
-			ItemLaunch.Check += obj;
+				item.Check += PageCheck;
+			}
 		}
-		if (ItemUI != null)
-		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
-			{
-				PageCheck((MyListItem)a0, a1);
-			};
-			ItemUI.Check += obj;
-		}
-		if (ItemSystem != null)
-		{
-			IMyRadio.CheckEventHandler obj = (object a0, ModBase.RouteEventArgs a1) =>
-			{
-				PageCheck((MyListItem)a0, a1);
-			};
-			ItemSystem.Check += obj;
-		}
-		ItemModPresets.Check += (sender, args) => PageCheck((MyListItem)sender, args);
-		ItemAccounts.Check += (sender, args) => PageCheck((MyListItem)sender, args);
 	}
 }

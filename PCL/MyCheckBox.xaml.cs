@@ -127,7 +127,6 @@ public partial class MyCheckBox : Grid, ISettingControl, IComponentConnector
 		MouseDowned = false;
 		AllowMouseDown = true;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	public void SetChecked(bool value, bool user)
@@ -347,15 +346,6 @@ public partial class MyCheckBox : Grid, ISettingControl, IComponentConnector
 	private void SaveSetting()
 	{
 		SettingService.SaveSetting(this);
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 }

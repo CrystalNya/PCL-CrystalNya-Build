@@ -147,7 +147,6 @@ public partial class MySlider : Border, ISettingControl, IComponentConnector
 		_Value = 0;
 		ValueByKey = 1u;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void RefreshWidth(object sender, SizeChangedEventArgs e)
@@ -329,15 +328,6 @@ public partial class MySlider : Border, ISettingControl, IComponentConnector
 	private void SaveSetting()
 	{
 		SettingService.SaveSetting(this);
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 }

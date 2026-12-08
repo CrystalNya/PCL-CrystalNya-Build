@@ -353,18 +353,6 @@ public class ResourceSearcher
 
 		public List<ResourceProject> _0024VB_0024Local_RealResults;
 
-		public Func<ModBase.SearchSource, bool> _0024I12;
-
-		public Action<ResourceProject> _0024I16;
-
-		public Action<ResourceProject> _0024I18;
-
-		public Func<JToken, bool> _0024I20;
-
-		public Func<string, bool> _0024I21;
-
-		public Action<ResourceProject> _0024I22;
-
 		public _Closure_0024__6_002D3(_Closure_0024__6_002D3 arg0)
 		{
 			if (arg0 != null)
@@ -641,10 +629,6 @@ public class ResourceSearcher
 			return _0024VB_0024Local_r.IsLike(b);
 		}
 	}
-
-	private const int RESULT_PAGE_SIZE = 40;
-
-	private const string MSG_NO_CHINESE_RESULT = "无搜索结果，请尝试搜索其英文名称";
 
 		private static List<ModBase.SearchEntry<WikiEntry>> _0024STATIC_0024Run_0024011151286AC21283B48_0024CurseForgeSearchEntries;
 

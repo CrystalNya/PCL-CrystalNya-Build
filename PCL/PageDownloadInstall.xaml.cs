@@ -26,23 +26,11 @@ public partial class PageDownloadInstall : MyPageRight, IComponentConnector
 {
 	[Serializable]
 	[CompilerGenerated]
-	internal new sealed class _Closure_0024__
+	internal sealed class _Closure_0024__
 	{
 		public static readonly _Closure_0024__ _0024I;
 
 		public static Func<JObject, DateTime> _0024I32_002D0;
-
-		public static VB_0024AnonymousDelegate_10 _0024I32_002D1;
-
-		public static MyListItem.ClickEventHandler _0024IR32_002D4;
-
-		public static Func<ModDownload.DlOptiFineListEntry, ModDownload.DlOptiFineListEntry, bool> _0024I37_002D0;
-
-		public static Func<ModDownload.DlForgeVersionEntry, ModDownload.DlForgeVersionEntry> _0024I47_002D1;
-
-		public static Func<ResourceVersion, DateTime> _0024I64_002D0;
-
-		public static Func<ResourceVersion, DateTime> _0024I71_002D0;
 
 		static _Closure_0024__()
 		{

@@ -144,8 +144,6 @@ public sealed class ModModpack
 
 		public string _0024VB_0024Local_LoaderName;
 
-		public Func<int, (int ProjectId, int FileId)> _0024I3;
-
 		public _Closure_0024__5_002D0(_Closure_0024__5_002D0 arg0)
 		{
 			if (arg0 != null)

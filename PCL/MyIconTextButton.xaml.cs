@@ -141,7 +141,6 @@ public partial class MyIconTextButton : Border, IComponentConnector
 		_LogoScale = 1.0;
 		IsMouseDown = false;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void MyIconTextButton_MouseUp()
@@ -269,15 +268,6 @@ public partial class MyIconTextButton : Border, IComponentConnector
 			Exception ex2 = ex;
 			Logger.Warn(ex2, "刷新带图标按钮颜色出错", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Controls\\MyIconTextButton.xaml.vb");
 			ProjectData.ClearProjectError();
-		}
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
 		}
 	}
 

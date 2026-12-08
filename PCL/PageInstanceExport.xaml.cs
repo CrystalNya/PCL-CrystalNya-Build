@@ -30,17 +30,9 @@ public partial class PageInstanceExport : MyPageRight, IRefreshable, IComponentC
 {
 	[Serializable]
 	[CompilerGenerated]
-	internal new sealed class _Closure_0024__
+	internal sealed class _Closure_0024__
 	{
 		public static readonly _Closure_0024__ _0024I;
-
-		public static Func<DirectoryInfo, DateTime> _0024I7_002D1;
-
-		public static Func<FileInfo, string> _0024I8_002D3;
-
-		public static Func<LocalResourceFile, string> _0024I25_002D6;
-
-		public static Func<LocalResourceFile, uint> _0024I25_002D8;
 
 		public static Func<string, bool> _0024I25_002D11;
 
@@ -844,8 +836,6 @@ public partial class PageInstanceExport : MyPageRight, IRefreshable, IComponentC
 
 		public PageInstanceExport _0024VB_0024Me;
 
-		public Func<string, bool> _0024I7;
-
 		public _Closure_0024__8_002D2(_Closure_0024__8_002D2 arg0)
 		{
 			if (arg0 != null)
@@ -969,8 +959,6 @@ public partial class PageInstanceExport : MyPageRight, IRefreshable, IComponentC
 	private string CurrentInstance;
 
 	private string[] SubOptionBlackList;
-
-	private const string Sperator = "==============================================================";
 
 	private List<string> _RulesOverrides;
 

@@ -130,7 +130,6 @@ public partial class MyIconButton : Border, IComponentConnector
 		IsMouseDown = false;
 		CanClick = true;
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void Button_MouseUp(object sender, MouseButtonEventArgs e)
@@ -296,15 +295,6 @@ public partial class MyIconButton : Border, IComponentConnector
 			Exception ex2 = ex;
 			Logger.Warn(ex2, "刷新图标按钮动画状态出错", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Controls\\MyIconButton.xaml.vb");
 			ProjectData.ClearProjectError();
-		}
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
 		}
 	}
 

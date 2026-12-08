@@ -46,7 +46,6 @@ public partial class PageLaunchRight : MyPageRight, IRefreshable, IDispatcherUnh
 		LoadedContentHash = null;
 		LoadContentLock = RuntimeHelpers.GetObjectValue(new object());
 		InitializeComponent();
-		WireEvents();
 	}
 
 	private void Init()
@@ -419,15 +418,6 @@ public partial class PageLaunchRight : MyPageRight, IRefreshable, IDispatcherUnh
 	{
 		//ILSpy generated this explicit interface implementation from .override directive in DispatcherUnhandledException
 		this.DispatcherUnhandledException(sender, e);
-	}
-
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
-		}
 	}
 
 	}

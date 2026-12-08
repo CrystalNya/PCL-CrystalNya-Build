@@ -861,26 +861,4 @@ public static class ModVersionComponent
 			Logger.Warn(ex2, "清理 Fabric API 时出错", (LogBehavior)1, "PCL\\ModVersionComponent.cs");
 		}
 	}
-
-	private static bool IsComponentArgument(string Text, McComponentInfo Info)
-	{
-		if (string.IsNullOrEmpty(Text))
-		{
-			return false;
-		}
-		if (IsIn(Text, "tweakClass") || IsIn(Text, "tweakclass"))
-		{
-			return true;
-		}
-		return Info.LibraryPrefixes.Any((string Prefix) => IsIn(Text, Prefix));
-	}
-
-	private static bool IsIn(string Source, string Target)
-	{
-		if (Source == null || Target == null)
-		{
-			return false;
-		}
-		return Source.IndexOf(Target, StringComparison.OrdinalIgnoreCase) >= 0;
-	}
 }

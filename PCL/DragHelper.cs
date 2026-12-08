@@ -22,10 +22,6 @@ public class DragHelper
 		public uint ExtStatus;
 	}
 
-	private string[] _DropFilePathsBackingField;
-
-	private POINT _DropPointBackingField;
-
 	private const uint WM_COPYGLOBALDATA = 73u;
 
 	private const uint WM_COPYDATA = 74u;
@@ -38,29 +34,9 @@ public class DragHelper
 
 	private const int MAX_PATH = 260;
 
-	public string[] DropFilePaths
-	{
-		get
-		{
-			return _DropFilePathsBackingField;
-		}
-		private set
-		{
-			_DropFilePathsBackingField = value;
-		}
-	}
+	public string[] DropFilePaths { get; private set; }
 
-	public POINT DropPoint
-	{
-		get
-		{
-			return _DropPointBackingField;
-		}
-		private set
-		{
-			_DropPointBackingField = value;
-		}
-	}
+	public POINT DropPoint { get; private set; }
 
 	public HwndSource HwndIntPtrSource { get; set; }
 
@@ -126,21 +102,18 @@ public class DragHelper
 	private static void ChangeMessageFilter(IntPtr handle)
 	{
 		Version version = Environment.OSVersion.Version;
-		bool flag = version >= new Version(6, 0);
-		bool flag2 = version >= new Version(6, 1);
-		if (!flag)
+		if (version < new Version(6, 0))
 		{
 			return;
 		}
-		CHANGEFILTERSTRUCT pChangeFilterStruct = new CHANGEFILTERSTRUCT
+		bool supportsWindowFilter = version >= new Version(6, 1);
+		var filter = new CHANGEFILTERSTRUCT { cbSize = 8u };
+		foreach (uint message in new[] { WM_DROPFILES, WM_COPYGLOBALDATA, WM_COPYDATA })
 		{
-			cbSize = 8u
-		};
-		uint[] array = new uint[3] { 563u, 73u, 74u };
-		foreach (uint msg in array)
-		{
-			bool flag3 = false;
-			if ((!flag2) ? (!ChangeWindowMessageFilter(msg, 1u)) : (!ChangeWindowMessageFilterEx(handle, msg, 1u, ref pChangeFilterStruct)))
+			bool changed = supportsWindowFilter
+				? ChangeWindowMessageFilterEx(handle, message, MSGFLT_ALLOW, ref filter)
+				: ChangeWindowMessageFilter(message, MSGFLT_ADD);
+			if (!changed)
 			{
 				throw new Win32Exception(Marshal.GetLastWin32Error());
 			}
@@ -151,7 +124,7 @@ public class DragHelper
 	{
 		dropFilePaths = null;
 		dropPoint = default;
-		if ((long)msg != 563)
+		if (msg != WM_DROPFILES)
 		{
 			return false;
 		}
@@ -162,7 +135,7 @@ public class DragHelper
 			uint num2 = (uint)((int)num - 1);
 			for (uint num3 = 0u; num3 <= num2; num3++)
 			{
-				StringBuilder stringBuilder = new StringBuilder(260);
+				StringBuilder stringBuilder = new StringBuilder(MAX_PATH);
 				if (unchecked((long)DragQueryFile(wParam, num3, stringBuilder, stringBuilder.Capacity)) > 0L)
 				{
 					dropFilePaths[(int)num3] = stringBuilder.ToString();

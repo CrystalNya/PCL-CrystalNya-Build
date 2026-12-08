@@ -69,7 +69,7 @@ public partial class Application : System.Windows.Application
 				{
 					ModBase.Identify = ModSecret.GetIdentify();
 				}
-				catch (Exception exIdent)
+				catch (Exception)
 				{
 				}
 				try
@@ -448,7 +448,6 @@ public partial class Application : System.Windows.Application
 				continue;
 			}
 			throw ProjectData.CreateProjectError(-2146828237);
-			continue;
 			end_IL_0000_3:
 			break;
 		}
@@ -640,14 +639,6 @@ public partial class Application : System.Windows.Application
 				ModMain.FrmLoginNide.ComboName.Text = (dictionary.Keys.Any() ? dictionary.Keys.ElementAtOrDefault(0) : "");
 				ModMain.FrmLoginNide.TextPass.Password = (dictionary.Values.Any() ? dictionary.Values.ElementAtOrDefault(0) : "");
 			}
-		}
-	}
-	[CompilerGenerated]
-	private void WireEvents()
-	{
-		if (PCL.My.MyProject.IsDesignMode)
-		{
-			return;
 		}
 	}
 
