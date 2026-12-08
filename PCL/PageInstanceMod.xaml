@@ -52,6 +52,7 @@
             </StackPanel>
             <!--Unknown connection ID: 10-->
           </local:MyCard>
+          <Border x:Name="SelectionClearance" Height="0" IsHitTestVisible="False" />
           <!--Unknown connection ID: 3-->
         </StackPanel>
         <!--Unknown connection ID: 2-->
@@ -88,9 +89,9 @@
       </local:MyLoading>
       <!--Unknown connection ID: 21-->
     </local:MyCard>
-    <local:MyCard x:Name="CardSelect" Visibility="Collapsed" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="25,25,25,0" UseAnimation="False">
+    <local:MyCard x:Name="CardSelect" Panel.ZIndex="1" Visibility="Hidden" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Height="60" Margin="25,0,25,20" UseAnimation="False" IsHitTestVisible="False">
       <UIElement.RenderTransform>
-        <TranslateTransform x:Name="TransSelect" Y="-10">
+        <TranslateTransform x:Name="TransSelect" Y="10">
           <!--Unknown connection ID: 24-->
         </TranslateTransform>
       </UIElement.RenderTransform>
@@ -107,6 +108,9 @@
         <local:MyIconTextButton x:Name="BtnSelectDisable" Text="禁用" LogoScale="1" Logo="M508 990.4c-261.6 0-474.4-212-474.4-474.4S246.4 41.6 508 41.6s474.4 212 474.4 474.4S769.6 990.4 508 990.4zM508 136.8c-209.6 0-379.2 169.6-379.2 379.2 0 209.6 169.6 379.2 379.2 379.2s379.2-169.6 379.2-379.2C887.2 306.4 717.6 136.8 508 136.8zM697.6 563.2 318.4 563.2c-26.4 0-47.2-21.6-47.2-47.2 0-26.4 21.6-47.2 47.2-47.2l379.2 0c26.4 0 47.2 21.6 47.2 47.2C744.8 542.4 724 563.2 697.6 563.2z">
           <!--Unknown connection ID: 28-->
         </local:MyIconTextButton>
+        <local:MyIconTextButton x:Name="BtnSelectAddPreset" Text="加入预设" Click="BtnSelectAddPreset_Click" IsEnabled="False"
+                                ToolTip="将所选 Mod 批量加入预设"
+                                Logo="M3,2 H15 V7 H13 V4 H5 V16 L9,13 L11,14.5 V17 L9,15.5 L3,20 Z M13,9 H15 V12 H18 V14 H15 V17 H13 V14 H10 V12 H13 Z" />
         <local:MyIconTextButton x:Name="BtnSelectDelete" Text="删除" LogoScale="0.96" Logo="M520.192 0C408.43 0 317.44 82.87 313.563 186.734H52.736c-29.038 0-52.663 21.943-52.663 49.079s23.625 49.152 52.663 49.152h58.075v550.473c0 103.35 75.118 187.757 167.717 187.757h472.43c92.599 0 167.716-83.894 167.716-187.757V285.477h52.59c29.038 0 52.59-21.943 52.663-49.08-0.073-27.135-23.625-49.151-52.663-49.151H726.235C723.237 83.017 631.955 0 520.192 0zM404.846 177.957c3.803-50.03 50.176-89.015 107.447-89.015 57.197 0 103.57 38.985 106.788 89.015H404.92zM284.379 933.669c-33.353 0-69.997-39.351-69.997-95.525v-549.01H833.39v549.522c0 56.247-36.645 95.525-69.998 95.525H284.379v-0.512z M357.23 800.695a48.274 48.274 0 0 0 47.616-49.006V471.7a48.274 48.274 0 0 0-47.543-49.08 48.274 48.274 0 0 0-47.69 49.006V751.69c0 27.282 20.846 49.006 47.617 49.006z m166.62 0a48.274 48.274 0 0 0 47.688-49.006V471.7a48.274 48.274 0 0 0-47.689-49.08 48.274 48.274 0 0 0-47.543 49.006V751.69c0 27.282 21.431 49.006 47.543 49.006z m142.92 0a48.274 48.274 0 0 0 47.543-49.006V471.7a48.274 48.274 0 0 0-47.543-49.08 48.274 48.274 0 0 0-47.616 49.006V751.69c0 27.282 20.773 49.006 47.543 49.006z">
           <!--Unknown connection ID: 29-->
         </local:MyIconTextButton>

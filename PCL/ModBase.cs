@@ -618,15 +618,15 @@ public static class ModBase
 		}
 	}
 
-	public const string VersionBaseName = "Crystal_Nya_ Build V1";
+	public const string VersionBaseName = "1.1.0";
 
 	public const string CommitHash = "";
 
-	public const int VersionCode = 408;
+	public const int VersionCode = 409;
 
-	public const string VersionDisplay = "Crystal_Nya_ Build V1";
+	public const string VersionDisplay = BuildTypeDisplay + " " + VersionBaseName;
 
-	public const string BuildTypeDisplay = "Crystal_Nya_ Build V1";
+	public const string BuildTypeDisplay = "Crystal_Nya_ Build";
 
 	public const BuildTypes BuildType = BuildTypes.Release;
 

@@ -42,13 +42,14 @@ public partial class PageLoginAuthSkin : Grid, IComponentConnector
 
 	public static ModLaunch.McLoginServer GetLoginData()
 	{
-		string baseUrl = (Information.IsNothing(ModMinecraft.McInstanceSelected) ? Settings.Get<string>("CacheAuthServerServer") : Settings.Get<string>("VersionServerAuthServer", ModMinecraft.McInstanceSelected)) + "/authserver";
+		string baseUrl = AccountSessions.CurrentServer("Auth");
+		bool useSaved = AccountSessions.CanUseActiveServer("Auth", baseUrl);
 		return new ModLaunch.McLoginServer(ModLaunch.McLoginType.Auth)
 		{
 			Token = "Auth",
 			BaseUrl = baseUrl,
-			UserName = Settings.Get<string>("CacheAuthUsername"),
-			Password = Settings.Get<string>("CacheAuthPass"),
+			UserName = useSaved ? Settings.Get<string>("CacheAuthUsername") : "",
+			Password = useSaved ? Settings.Get<string>("CacheAuthPass") : "",
 			Description = "Authlib-Injector",
 			Type = ModLaunch.McLoginType.Auth
 		};

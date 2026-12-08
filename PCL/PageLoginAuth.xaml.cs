@@ -54,7 +54,7 @@ public partial class PageLoginAuth : Grid, IComponentConnector
 
 	public static ModLaunch.McLoginServer GetLoginData()
 	{
-		string baseUrl = (Information.IsNothing(ModMinecraft.McInstanceSelected) ? Settings.Get<string>("CacheAuthServerServer") : Settings.Get<string>("VersionServerAuthServer", ModMinecraft.McInstanceSelected)) + "/authserver";
+		string baseUrl = AccountSessions.CurrentServer("Auth");
 		if (ModMain.FrmLoginAuth == null)
 		{
 			return new ModLaunch.McLoginServer(ModLaunch.McLoginType.Auth)

@@ -2509,7 +2509,9 @@ public sealed class ModMinecraft
 		return result;
 	}
 
-	public static string McSkinGetAddress(string UUID, string Type)
+	public static string McSkinGetAddress(string UUID, string Type) => McSkinGetAddress(UUID, Type, null);
+
+	internal static string McSkinGetAddress(string UUID, string Type, string serverRoot)
 	{
 		//IL_0238: Unknown result type (might be due to invalid IL or missing references)
 		//IL_023f: Expected Obj, but got Unknown
@@ -2521,7 +2523,9 @@ public sealed class ModMinecraft
 		{
 			throw new Exception("离线 UUID 无正版皮肤文件：" + UUID);
 		}
-		string text = ModBase.ReadIni(ModBase.PathTemp + "Cache\\Skin\\Index" + Type + ".ini", UUID);
+		string cachePath = ModBase.PathTemp + "Cache\\Skin\\Index" + Type + ".ini";
+		string cacheKey = serverRoot == null ? UUID : UUID + "_" + StringExtensions.GetStableHashCode(serverRoot);
+		string text = ModBase.ReadIni(cachePath, cacheKey);
 		if (Operators.CompareString(text, "", TextCompare: false) != 0)
 		{
 			return text;
@@ -2534,10 +2538,10 @@ public sealed class ModMinecraft
 			text2 = "https://sessionserver.mojang.com/session/minecraft/profile/";
 			break;
 		case "Nide":
-			text2 = "https://auth.mc-user.com:233/" + (((object)McInstanceSelected == null) ? Settings.Get<string>("CacheNideServer") : Settings.Get<string>("VersionServerNide", McInstanceSelected)) + "/sessionserver/session/minecraft/profile/";
+			text2 = (serverRoot ?? ("https://auth.mc-user.com:233/" + (((object)McInstanceSelected == null) ? Settings.Get<string>("CacheNideServer") : Settings.Get<string>("VersionServerNide", McInstanceSelected)))) + "/sessionserver/session/minecraft/profile/";
 			break;
 		case "Auth":
-			text2 = (((object)McInstanceSelected == null) ? Settings.Get<string>("CacheAuthServerServer") : Settings.Get<string>("VersionServerAuthServer", McInstanceSelected)) + "/sessionserver/session/minecraft/profile/";
+			text2 = (serverRoot ?? (((object)McInstanceSelected == null) ? Settings.Get<string>("CacheAuthServerServer") : Settings.Get<string>("VersionServerAuthServer", McInstanceSelected))) + "/sessionserver/session/minecraft/profile/";
 			break;
 		default:
 			throw new ArgumentException("皮肤地址种类无效：" + (Type ?? "null"));
@@ -2577,7 +2581,7 @@ public sealed class ModMinecraft
 		}
 		string text4 = val["textures"][(object)"skin"][(object)"url"].ToString();
 		s = (text4.Contains("minecraft.net/") ? text4.Replace("http://", "https://") : text4);
-		ModBase.WriteIni(ModBase.PathTemp + "Cache\\Skin\\Index" + Type + ".ini", UUID, s);
+		ModBase.WriteIni(cachePath, cacheKey, s);
 		Logger.Info($"UUID {UUID} 对应的皮肤文件为 {s}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Modules\\Minecraft\\ModMinecraft.vb");
 		return s;
 	}

@@ -19,6 +19,7 @@ public partial class PageSetupLeft : MyPageLeft, IComponentConnector
 	private bool IsPageSwitched;
 
 	private PageSetupModPresets _modPresets;
+	private PageSetupAccounts _accounts;
 
 	public FormMain.PageSubType PageID;
 
@@ -132,6 +133,8 @@ public partial class PageSetupLeft : MyPageLeft, IComponentConnector
 			return ModMain.FrmSetupSystem;
 		case FormMain.PageSubType.SetupModPresets:
 			return _modPresets ??= new PageSetupModPresets();
+		case FormMain.PageSubType.SetupAccounts:
+			return _accounts ??= new PageSetupAccounts();
 		default:
 			throw new Exception("未知的设置子页面种类：" + Conversions.ToString((int)ID));
 		}
@@ -239,5 +242,6 @@ public partial class PageSetupLeft : MyPageLeft, IComponentConnector
 			ItemSystem.Check += obj;
 		}
 		ItemModPresets.Check += (sender, args) => PageCheck((MyListItem)sender, args);
+		ItemAccounts.Check += (sender, args) => PageCheck((MyListItem)sender, args);
 	}
 }

@@ -1131,7 +1131,7 @@ public static class ModMain
 			}
 		}
 		Text = Text.Replace("{pcl_version}", _0024STATIC_0024ArgumentReplace_002403EE151280F12EE2_0024Replacer(ModBase.VersionBaseName));
-		Text = Text.Replace("{pcl_version_code}", _0024STATIC_0024ArgumentReplace_002403EE151280F12EE2_0024Replacer(Conversions.ToString(408)));
+		Text = Text.Replace("{pcl_version_code}", _0024STATIC_0024ArgumentReplace_002403EE151280F12EE2_0024Replacer(Conversions.ToString(ModBase.VersionCode)));
 		Text = Text.Replace("{pcl_version_branch}", _0024STATIC_0024ArgumentReplace_002403EE151280F12EE2_0024Replacer("正式版"));
 		Text = Text.Replace("{pcl_build_type}", _0024STATIC_0024ArgumentReplace_002403EE151280F12EE2_0024Replacer(ModBase.BuildTypes.Release.ToString()));
 		Text = Text.Replace("{pcl_branch}", _0024STATIC_0024ArgumentReplace_002403EE151280F12EE2_0024Replacer("Official"));

@@ -183,6 +183,7 @@ public partial class Application : System.Windows.Application
 				DirectoryUtils.Create(ModBase.PathTemp + "Cache\\");
 				DirectoryUtils.Create(Paths.AppDataThenName);
 				WaitingMutex(e);
+				AccountSessions.Initialize();
 				ToolTipService.InitialShowDelayProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(100));
 				ServicePointManager.Expect100Continue = false;
 				ServicePointManager.DefaultConnectionLimit = 10000;
@@ -588,14 +589,7 @@ public partial class Application : System.Windows.Application
 		{
 		case ModLaunch.McLoginType.Ms:
 		{
-			JObject val = (JObject)StringExtensions.DeserializeJson(Settings.Get<string>("LoginMsJson"));
-			val.Remove(Conversions.ToString(NewLateBinding.LateGet(sender, null, "Tag", new object[0], null, null, null)));
-			Settings.Set("LoginMsJson", ((JToken)val).ToString((Formatting)0, new JsonConverter[0]));
-			if (ModMain.FrmLoginMs.ComboAccounts.SelectedItem == NewLateBinding.LateGet(sender, null, "Parent", new object[0], null, null, null))
-			{
-				ModMain.FrmLoginMs.ComboAccounts.SelectedIndex = 0;
-			}
-			ModMain.FrmLoginMs.ComboAccounts.Items.Remove(RuntimeHelpers.GetObjectValue(NewLateBinding.LateGet(sender, null, "Parent", new object[0], null, null, null)));
+			ModMain.FrmLoginMs?.DeleteSavedAccount((sender as MyIconButton)?.Tag as string);
 			return;
 		}
 		case ModLaunch.McLoginType.Legacy:

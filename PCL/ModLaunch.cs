@@ -82,6 +82,8 @@ public sealed class ModLaunch
 
 		public bool ForceReselectProfile;
 
+		internal AccountSessions.Session SavedSession;
+
 		public McLoginServer(McLoginType Type)
 		{
 			ForceReselectProfile = false;
@@ -90,12 +92,14 @@ public sealed class ModLaunch
 
 		public override int GetHashCode()
 		{
-			return Convert.ToInt32(decimal.Remainder(new decimal(StringExtensions.GetStableHashCode(UserName + Password + BaseUrl + Token + Conversions.ToString((int)Type))), 2147483647m));
+			return Convert.ToInt32(decimal.Remainder(new decimal(StringExtensions.GetStableHashCode(UserName + Password + BaseUrl + Token + Conversions.ToString((int)Type) + SavedSession?.Id)), 2147483647m));
 		}
 	}
 
 	public class McLoginMs : McLoginData
 	{
+		internal string SessionId;
+
 		public string OAuthRefreshToken;
 
 		public string AccessToken;
@@ -332,6 +336,12 @@ public sealed class ModLaunch
 		if (!ModBase.RunInUi())
 		{
 			throw new Exception("McLaunchStart 必须在 UI 线程调用！");
+		}
+		if (McLoginMsLoader.State == ModBase.LoadState.Loading || McLoginNideLoader.State == ModBase.LoadState.Loading ||
+		    McLoginAuthLoader.State == ModBase.LoadState.Loading)
+		{
+			ModMain.Hint("请等待当前账号登录结束后再启动游戏。");
+			return false;
 		}
 		bool result;
 		if (McLaunchLoader.State == ModBase.LoadState.Loading)
@@ -800,111 +810,148 @@ public sealed class ModLaunch
 
 	private static void McLoginMsStart(ModLoader.LoaderTask<McLoginMs, McLoginResult> Data)
 	{
-		//IL_02b6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02bd: Expected Obj, but got Unknown
+		if (!string.IsNullOrEmpty(Data.Input.SessionId))
+		{
+			lock (AccountSessions.MicrosoftSessionLock(Data.Input.SessionId))
+				LoginMicrosoft(Data);
+		}
+		else
+		{
+			LoginMicrosoft(Data);
+		}
+	}
+
+	private static void LoginMicrosoft(ModLoader.LoaderTask<McLoginMs, McLoginResult> Data)
+	{
 		McLoginMs input = Data.Input;
-		string userName = input.UserName;
-		McLaunchLog("登录方式：正版（" + ((Operators.CompareString(userName, "", TextCompare: false) == 0) ? "尚未登录" : userName) + "）", (LogLevel)1);
+		if (Data.IsCanceled) throw new OperationCanceledException();
+		var saved = string.IsNullOrEmpty(input.SessionId) ? null :
+			AccountSessions.Get(input.SessionId, "Ms") ?? throw new InvalidOperationException("$这个账号的会话已被删除，请重新添加。");
+		string userName = saved?.Name ?? input.UserName;
+		string refresh = saved?.Get("OAuthRefresh") ?? input.OAuthRefreshToken;
+		McLaunchLog("登录方式：正版（" + (string.IsNullOrEmpty(userName) ? "尚未登录" : userName) + "）", (LogLevel)1);
 		Data.Progress = 0.05;
-		long num = Settings.Get<long>("CacheMsV2Expires");
-		if (!Data.IsForceRestarting && num > 0 && num > ModBase.GetUnixTimestampUtc() && Operators.CompareString(input.UserName, Settings.Get<string>("CacheMsV2Name"), TextCompare: false) == 0)
+		long expires = Settings.Get<long>("CacheMsV2Expires");
+		string activeUuid = Settings.Get<string>("CacheMsV2Uuid");
+		if (!Data.IsForceRestarting && expires > ModBase.GetUnixTimestampUtc() &&
+		    !string.IsNullOrEmpty(refresh) && refresh == Settings.Get<string>("CacheMsV2OAuthRefresh") &&
+		    Guid.TryParse(activeUuid, out _) && !string.IsNullOrEmpty(Settings.Get<string>("CacheMsV2Access")))
 		{
 			Data.Output = new McLoginResult
 			{
-				Name = input.UserName,
-				Type = "Microsoft",
-				AccessToken = Settings.Get<string>("CacheMsV2Access"),
-				Uuid = Settings.Get<string>("CacheMsV2Uuid"),
-				ClientToken = Settings.Get<string>("CacheMsV2Uuid"),
-				ProfileJson = Settings.Get<string>("CacheMsV2ProfileJson")
+				Name = userName, Type = "Microsoft", AccessToken = Settings.Get<string>("CacheMsV2Access"),
+				Uuid = activeUuid, ClientToken = activeUuid, ProfileJson = Settings.Get<string>("CacheMsV2ProfileJson")
 			};
 			McLaunchLog("无需登录，AccessToken 尚未过期", (LogLevel)1);
-			goto IL_035b;
+			Settings.Set("HintBuy", true);
+			return;
 		}
-		(string, string) tuple;
-		if (Operators.CompareString(input.OAuthRefreshToken, "", TextCompare: false) != 0)
+
+		var oauth = !string.IsNullOrEmpty(refresh) ? MsLoginStep1Refresh(refresh) : ("Relogin", "");
+		bool refreshed = oauth.Item1 != "Relogin";
+		if (!refreshed)
 		{
-			tuple = MsLoginStep1Refresh(input.OAuthRefreshToken);
-			if (Operators.CompareString(tuple.Item1, "Relogin", TextCompare: false) != 0)
-			{
-				goto IL_014a;
-			}
+			oauth = MsLoginStep1New(Data);
 		}
-		tuple = MsLoginStep1New(Data);
-		goto IL_014a;
-		IL_035b:
-		McLaunchLog($"微软登录结束，AccessToken 将在 {DateTimeOffset.FromUnixTimeSeconds(num).LocalDateTime} 过期", (LogLevel)1);
-		Settings.Set("HintBuy", true);
-		return;
-		IL_014a:
-		if (Data.IsCanceled)
+		else if (saved?.IsLegacy == true)
 		{
-			throw new OperationCanceledException();
+			saved = AccountSessions.UpdateLegacyRefresh(saved, oauth.Item2) ??
+				throw new InvalidOperationException("$这个账号的会话已被删除，请重新添加。");
 		}
+		if (Data.IsCanceled) throw new OperationCanceledException();
 		Data.Progress = 0.25;
-		if (Data.IsCanceled)
-		{
-			throw new OperationCanceledException();
-		}
-		string item = tuple.Item1;
-		string item2 = tuple.Item2;
-		string xBLToken = MsLoginStep2(item);
+		string xbox = MsLoginStep2(oauth.Item1);
+		if (Data.IsCanceled) throw new OperationCanceledException();
 		Data.Progress = 0.4;
-		if (Data.IsCanceled)
-		{
-			throw new OperationCanceledException();
-		}
-		(string XSTSToken, string UHS) tokens = MsLoginStep3(xBLToken);
+		var xsts = MsLoginStep3(xbox);
+		if (Data.IsCanceled) throw new OperationCanceledException();
 		Data.Progress = 0.55;
-		if (Data.IsCanceled)
-		{
-			throw new OperationCanceledException();
-		}
-		(string, int) tuple2 = MsLoginStep4(tokens);
-		num = tuple2.Item2;
+		var minecraft = MsLoginStep4(xsts);
+		if (Data.IsCanceled) throw new OperationCanceledException();
 		Data.Progress = 0.7;
-		if (Data.IsCanceled)
-		{
-			throw new OperationCanceledException();
-		}
-		MsLoginStep5(tuple2.Item1);
+		MsLoginStep5(minecraft.AccessToken);
+		if (Data.IsCanceled) throw new OperationCanceledException();
 		Data.Progress = 0.85;
-		if (Data.IsCanceled)
-		{
-			throw new OperationCanceledException();
-		}
-		(string, string, string) tuple3 = MsLoginStep6(tuple2.Item1);
+		var profile = MsLoginStep6(minecraft.AccessToken);
+		if (Data.IsCanceled) throw new OperationCanceledException();
+
+		if (saved != null && !saved.IsLegacy && Guid.TryParse(saved.Id, out Guid expected) &&
+		    (!Guid.TryParse(profile.UUID, out Guid actual) || expected != actual))
+			throw new InvalidOperationException("$登录的微软账号与选中的玩家不同，请使用对应的微软账号。");
+		// With an expired token, only replace a name-only entry if reauthentication returned that player.
+		var legacy = saved?.IsLegacy == true && (refreshed || string.Equals(saved.Name, profile.UserName, StringComparison.OrdinalIgnoreCase))
+			? saved : null;
 		Data.Progress = 0.98;
-		Settings.Set("CacheMsV2OAuthRefresh", item2);
-		Settings.Set("CacheMsV2Access", tuple2.Item1);
-		Settings.Set("CacheMsV2Uuid", tuple3.Item1);
-		Settings.Set("CacheMsV2Name", tuple3.Item2);
-		Settings.Set("CacheMsV2ProfileJson", tuple3.Item3);
-		Settings.Set("CacheMsV2Expires", tuple2.Item2);
-		JObject val = (JObject)StringExtensions.DeserializeJson(Settings.Get<string>("LoginMsJson"));
-		val.Remove(input.UserName);
-		val[tuple3.Item2] = new JValue(item2);
-		Settings.Set("LoginMsJson", ((JToken)val).ToString((Formatting)0, new JsonConverter[0]));
+		AccountSessions.SaveMicrosoft(profile.UUID, profile.UserName, oauth.Item2, minecraft.AccessToken,
+			profile.ProfileJson, minecraft.ExpiresAt, legacy);
 		Data.Output = new McLoginResult
 		{
-			AccessToken = tuple2.Item1,
-			Name = tuple3.Item2,
-			Uuid = tuple3.Item1,
-			Type = "Microsoft",
-			ClientToken = tuple3.Item1,
-			ProfileJson = tuple3.Item3
+			AccessToken = minecraft.AccessToken, Name = profile.UserName, Uuid = profile.UUID,
+			Type = "Microsoft", ClientToken = profile.UUID, ProfileJson = profile.ProfileJson
 		};
-		goto IL_035b;
+		McLaunchLog($"微软登录结束，AccessToken 将在 {DateTimeOffset.FromUnixTimeSeconds(minecraft.ExpiresAt).LocalDateTime} 过期", (LogLevel)1);
+		Settings.Set("HintBuy", true);
+	}
+
+	internal static bool MigrateMicrosoftSession(AccountSessions.Session legacy)
+	{
+		var oauth = MsLoginStep1Refresh(legacy.Get("OAuthRefresh"), interactive: false);
+		if (oauth.OAuthAccessToken == "Relogin") return false;
+		// Save a rotated refresh token even when the later Xbox or Minecraft requests fail.
+		legacy = AccountSessions.UpdateLegacyRefresh(legacy, oauth.OAuthRefreshToken);
+		if (legacy == null) return false;
+		string xbox = MsLoginStep2(oauth.OAuthAccessToken);
+		var xsts = MsLoginStep3(xbox, interactive: false);
+		var minecraft = MsLoginStep4(xsts, interactive: false);
+		var profile = MsLoginStep6(minecraft.AccessToken, interactive: false);
+		return AccountSessions.ConvertLegacy(legacy, profile.UUID, profile.UserName, profile.ProfileJson);
+	}
+
+	internal static AccountSessions.Session ReadMicrosoftAppearance(string id, bool renewAccess)
+	{
+		var session = AccountSessions.Get(id, "Ms") ??
+			throw new InvalidOperationException("$这个账号的会话已被删除。");
+		if (session.IsLegacy)
+			throw new InvalidOperationException("$请先完成该账号的登录，以确认玩家 UUID。");
+
+		string access = session.Get("Access");
+		if (!renewAccess && access.Length > 0)
+		{
+			try
+			{
+				var cachedProfile = MsLoginStep6(access, interactive: false, fresh: true);
+				return AccountSessions.SaveMicrosoftAppearance(session, cachedProfile.UUID, cachedProfile.UserName, cachedProfile.ProfileJson);
+			}
+			catch (HttpRequestCodeException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized) { }
+		}
+
+		string refresh = session.Get("OAuthRefresh");
+		if (refresh.Length == 0) throw new InvalidOperationException("$该账号需要重新登录后才能修改外观。");
+		var oauth = MsLoginStep1Refresh(refresh, interactive: false);
+		if (oauth.OAuthAccessToken == "Relogin")
+			throw new InvalidOperationException("$该账号的会话已过期，请重新登录后再编辑。");
+
+		string xbox = MsLoginStep2(oauth.OAuthAccessToken);
+		var xsts = MsLoginStep3(xbox, interactive: false);
+		var minecraft = MsLoginStep4(xsts, interactive: false);
+		var profile = MsLoginStep6(minecraft.AccessToken, interactive: false, fresh: true);
+		return AccountSessions.SaveMicrosoftAppearance(session, profile.UUID, profile.UserName, profile.ProfileJson,
+			oauth.OAuthRefreshToken, minecraft.AccessToken, minecraft.ExpiresAt);
 	}
 
 	private static void McLoginServerStart(ModLoader.LoaderTask<McLoginServer, McLoginResult> Data)
 	{
 		McLoginServer input = Data.Input;
+		var saved = input.SavedSession;
+		if (saved != null && !AccountSessions.SameServer(saved.Get("Server"), input.BaseUrl))
+			throw new InvalidOperationException("$这个会话属于其他登录服务器。");
 		bool flag = false;
 		bool flag2 = false;
 		McLaunchLog("登录方式：" + input.Description, (LogLevel)1);
 		Data.Progress = 0.05;
-		if (Data.Input.ForceReselectProfile || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Username"), Data.Input.UserName, TextCompare: false) != 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Pass"), Data.Input.Password, TextCompare: false) != 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Access"), "", TextCompare: false) == 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Client"), "", TextCompare: false) == 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Uuid"), "", TextCompare: false) == 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Name"), "", TextCompare: false) == 0)
+		if (saved != null ? saved.Get("Access").Length == 0 || saved.Get("Client").Length == 0 :
+		    (input.ForceReselectProfile || !AccountSessions.CanUseActiveServer(input.Token, input.BaseUrl) ||
+		     Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Username"), input.UserName, TextCompare: false) != 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Pass"), input.Password, TextCompare: false) != 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Access"), "", TextCompare: false) == 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Client"), "", TextCompare: false) == 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Uuid"), "", TextCompare: false) == 0 || Operators.CompareString(Settings.Get<string>("Cache" + input.Token + "Name"), "", TextCompare: false) == 0))
 		{
 			goto IL_021d;
 		}
@@ -930,6 +977,8 @@ public sealed class ModLaunch
 		}
 		goto IL_027b;
 		IL_021d:
+		if (saved != null && (string.IsNullOrEmpty(input.UserName) || string.IsNullOrEmpty(input.Password)))
+			throw new InvalidOperationException("$会话已失效，请在对应版本的启动页重新登录。");
 		try
 		{
 			if (Data.IsCanceled)
@@ -1057,10 +1106,11 @@ public sealed class ModLaunch
 		//IL_00de: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00e5: Expected Obj, but got Unknown
 		McLaunchLog("验证登录开始（Validate, " + Data.Input.Token + "）", (LogLevel)1);
-		string text = Settings.Get<string>("Cache" + Data.Input.Token + "Access");
-		string text2 = Settings.Get<string>("Cache" + Data.Input.Token + "Client");
-		string uuid = Settings.Get<string>("Cache" + Data.Input.Token + "Uuid");
-		string name = Settings.Get<string>("Cache" + Data.Input.Token + "Name");
+		var saved = Data.Input.SavedSession;
+		string text = saved?.Get("Access") ?? Settings.Get<string>("Cache" + Data.Input.Token + "Access");
+		string text2 = saved?.Get("Client") ?? Settings.Get<string>("Cache" + Data.Input.Token + "Client");
+		string uuid = saved?.Id ?? Settings.Get<string>("Cache" + Data.Input.Token + "Uuid");
+		string name = saved?.Name ?? Settings.Get<string>("Cache" + Data.Input.Token + "Name");
 		JObject val = new JObject(new object[3]
 		{
 			(object)new JProperty("accessToken", (object)text),
@@ -1073,6 +1123,11 @@ public sealed class ModLaunch
 		Data.Output.Uuid = uuid;
 		Data.Output.Name = name;
 		Data.Output.Type = Data.Input.Token;
+		if (saved != null)
+		{
+			if (Data.IsCanceled) throw new OperationCanceledException();
+			AccountSessions.SaveServer(Data.Input.Token, Data.Output, Data.Input);
+		}
 		McLaunchLog("验证登录成功（Validate, " + Data.Input.Token + "）", (LogLevel)1);
 	}
 
@@ -1094,31 +1149,32 @@ public sealed class ModLaunch
 		//IL_0132: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0138: Expected Obj, but got Unknown
 		McLaunchLog("刷新登录开始（Refresh, " + Data.Input.Token + "）", (LogLevel)1);
+		var saved = Data.Input.SavedSession;
+		string name = saved?.Name ?? Settings.Get<string>($"Cache{Data.Input.Token}Name");
+		string uuid = saved?.Id ?? Settings.Get<string>($"Cache{Data.Input.Token}Uuid");
+		string access = saved == null ? Settings.Get<string>($"Cache{Data.Input.Token}Access") :
+			RequestUser ? Data.Output.AccessToken : saved.Get("Access");
 		JObject val = (JObject)StringExtensions.DeserializeJson(ModNet.NetRequestByClientRetry(Data.Input.BaseUrl + "/refresh", HttpMethod.Post, null, ((JToken)new JObject(new object[3]
 		{
 			(object)new JProperty("selectedProfile", (object)new JObject(new object[2]
 			{
-				(object)new JProperty("name", (object)Settings.Get<string>($"Cache{Data.Input.Token}Name")),
-				(object)new JProperty("id", (object)Settings.Get<string>($"Cache{Data.Input.Token}Uuid"))
+				(object)new JProperty("name", (object)name),
+				(object)new JProperty("id", (object)uuid)
 			})),
-			(object)new JProperty("accessToken", (object)Settings.Get<string>($"Cache{Data.Input.Token}Access")),
+			(object)new JProperty("accessToken", (object)access),
 			(object)new JProperty("requestUser", (object)true)
 		})).ToString((Formatting)0, new JsonConverter[0]), "application/json; charset=utf-8", "*/*", new string[1, 2] { { "Accept-Language", "zh-CN" } }, RequireJson: true));
 		if (val["selectedProfile"] == null)
 		{
-			throw new Exception("选择的角色 " + Settings.Get<string>("Cache" + Data.Input.Token + "Name") + " 无效！");
+			throw new Exception("选择的角色 " + name + " 无效！");
 		}
 		Data.Output.AccessToken = val["accessToken"].ToString();
 		Data.Output.ClientToken = val["clientToken"].ToString();
 		Data.Output.Uuid = val["selectedProfile"][(object)"id"].ToString();
 		Data.Output.Name = val["selectedProfile"][(object)"name"].ToString();
 		Data.Output.Type = Data.Input.Token;
-		Settings.Set("Cache" + Data.Input.Token + "Access", Data.Output.AccessToken);
-		Settings.Set("Cache" + Data.Input.Token + "Client", Data.Output.ClientToken);
-		Settings.Set("Cache" + Data.Input.Token + "Uuid", Data.Output.Uuid);
-		Settings.Set("Cache" + Data.Input.Token + "Name", Data.Output.Name);
-		Settings.Set("Cache" + Data.Input.Token + "Username", Data.Input.UserName);
-		Settings.Set("Cache" + Data.Input.Token + "Pass", Data.Input.Password);
+		if (Data.IsCanceled) throw new OperationCanceledException();
+		AccountSessions.SaveServer(Data.Input.Token, Data.Output, Data.Input);
 		McLaunchLog("刷新登录成功（Refresh, " + Data.Input.Token + "）", (LogLevel)1);
 	}
 
@@ -1177,7 +1233,18 @@ public sealed class ModLaunch
 			}
 			CS_0024_003C_003E8__locals24._0024VB_0024Local_SelectedName = null;
 			CS_0024_003C_003E8__locals24._0024VB_0024Local_SelectedId = null;
-			if ((CS_0024_003C_003E8__locals24._0024VB_0024Local_LoginJson["selectedProfile"] == null || Data.Input.ForceReselectProfile) && ((IEnumerable<JToken>)CS_0024_003C_003E8__locals24._0024VB_0024Local_LoginJson["availableProfiles"]).Count() > 1)
+			if (Data.Input.SavedSession is AccountSessions.Session saved)
+			{
+				JObject login = CS_0024_003C_003E8__locals24._0024VB_0024Local_LoginJson;
+				var profile = ((IEnumerable<JToken>)login["availableProfiles"])
+					.FirstOrDefault(item => Guid.TryParse((string)item["id"], out Guid id) && id.ToString("N") == saved.Id.ToLowerInvariant());
+				if (profile == null) throw new InvalidOperationException("$这个账号在登录服务器上已找不到所选角色。");
+
+				CS_0024_003C_003E8__locals24._0024VB_0024Local_SelectedName = (string)profile["name"];
+				CS_0024_003C_003E8__locals24._0024VB_0024Local_SelectedId = (string)profile["id"];
+				flag = !Guid.TryParse((string)login["selectedProfile"]?["id"], out Guid selected) || selected.ToString("N") != saved.Id.ToLowerInvariant();
+			}
+			else if ((CS_0024_003C_003E8__locals24._0024VB_0024Local_LoginJson["selectedProfile"] == null || Data.Input.ForceReselectProfile) && ((IEnumerable<JToken>)CS_0024_003C_003E8__locals24._0024VB_0024Local_LoginJson["availableProfiles"]).Count() > 1)
 			{
 				flag = true;
 				string right = Settings.Get<string>("Cache" + Data.Input.Token + "Uuid");
@@ -1222,12 +1289,9 @@ public sealed class ModLaunch
 			Data.Output.Name = CS_0024_003C_003E8__locals24._0024VB_0024Local_SelectedName;
 			Data.Output.Uuid = CS_0024_003C_003E8__locals24._0024VB_0024Local_SelectedId;
 			Data.Output.Type = Data.Input.Token;
-			Settings.Set("Cache" + Data.Input.Token + "Access", Data.Output.AccessToken);
-			Settings.Set("Cache" + Data.Input.Token + "Client", Data.Output.ClientToken);
-			Settings.Set("Cache" + Data.Input.Token + "Uuid", Data.Output.Uuid);
-			Settings.Set("Cache" + Data.Input.Token + "Name", Data.Output.Name);
-			Settings.Set("Cache" + Data.Input.Token + "Username", Data.Input.UserName);
-			Settings.Set("Cache" + Data.Input.Token + "Pass", Data.Input.Password);
+			if (Data.IsCanceled) throw new OperationCanceledException();
+			if (!flag || Data.Input.SavedSession == null)
+				AccountSessions.SaveServer(Data.Input.Token, Data.Output, Data.Input);
 			McLaunchLog("登录成功（Login, " + Data.Input.Token + "）", (LogLevel)1);
 			result = flag;
 		}
@@ -1258,7 +1322,7 @@ public sealed class ModLaunch
 					if (text.Contains("密码错误") || StringExtensions.ContainsIgnoreCase(text, "Incorrect username or password"))
 					{
 						McLaunchLog("密码错误，退出登录", (LogLevel)1);
-						switch (Data.Input.Type)
+						switch (Data.Input.SavedSession == null ? Data.Input.Type : McLoginType.Legacy)
 						{
 						case McLoginType.Auth:
 							ModBase.RunInUi(PageLoginAuthSkin.ExitLogin);
@@ -1339,7 +1403,7 @@ public sealed class ModLaunch
 		return result;
 	}
 
-	private static (string OAuthAccessToken, string OAuthRefreshToken) MsLoginStep1Refresh(string Code)
+	private static (string OAuthAccessToken, string OAuthRefreshToken) MsLoginStep1Refresh(string Code, bool interactive = true)
 	{
 		//IL_0083: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0089: Expected Obj, but got Unknown
@@ -1361,19 +1425,19 @@ public sealed class ModLaunch
 		{
 			ProjectData.SetProjectError((Exception)ex);
 			HttpRequestCodeException ex2 = ex;
-			string response = ex2.Response;
-			if (StringExtensions.ContainsIgnoreCase(response, "must sign in again") || StringExtensions.ContainsIgnoreCase(response, "password expired") || (response.Contains("refresh_token") && StringExtensions.ContainsIgnoreCase(response, "is not valid")) || StringExtensions.ContainsIgnoreCase(response, "expired"))
+			string response = ex2.Response ?? "";
+			if (StringExtensions.ContainsIgnoreCase(response, "\"invalid_grant\"") || StringExtensions.ContainsIgnoreCase(response, "must sign in again") || StringExtensions.ContainsIgnoreCase(response, "password expired") || (response.Contains("refresh_token") && StringExtensions.ContainsIgnoreCase(response, "is not valid")) || StringExtensions.ContainsIgnoreCase(response, "expired"))
 			{
 				result = ("Relogin", "");
 				ProjectData.ClearProjectError();
 				goto IL_019e;
 			}
-			if (response.Contains("Account security interrupt"))
+			if (interactive && response.Contains("Account security interrupt"))
 			{
 				ModMain.MyMsgBox("该账号由于安全问题无法登陆，请前往微软账户页获取更多信息。", "登录失败", "我知道了", "", "", IsWarn: true);
 				throw new OperationCanceledException();
 			}
-			if (response.Contains("service abuse"))
+			if (interactive && response.Contains("service abuse"))
 			{
 				ModMain.MyMsgBox("非常抱歉，该账号已被微软封禁，无法登录。", "登录失败", "我知道了", "", "", IsWarn: true);
 				throw new OperationCanceledException();
@@ -1382,7 +1446,8 @@ public sealed class ModLaunch
 		}
 		JObject val = (JObject)StringExtensions.DeserializeJson(text);
 		string item = val["access_token"].ToString();
-		string item2 = val["refresh_token"].ToString();
+		string item2 = val.Value<string>("refresh_token");
+		if (string.IsNullOrWhiteSpace(item2)) item2 = Code;
 		result = (item, item2);
 		goto IL_019e;
 		IL_019e:
@@ -1396,7 +1461,7 @@ public sealed class ModLaunch
 		return StringExtensions.DeserializeJson(ModNet.NetRequestByClientMultiple("https://user.auth.xboxlive.com/user/authenticate", HttpMethod.Post, 3, content, "application/json", "*/*", null, RequireJson: true))[(object)"Token"].ToString();
 	}
 
-	private static (string XSTSToken, string UHS) MsLoginStep3(string XBLToken)
+	private static (string XSTSToken, string UHS) MsLoginStep3(string XBLToken, bool interactive = true)
 	{
 		//IL_0046: Unknown result type (might be due to invalid IL or missing references)
 		//IL_004c: Expected Obj, but got Unknown
@@ -1410,7 +1475,7 @@ public sealed class ModLaunch
 		{
 			text = ModNet.NetRequestByClientMultiple("https://xsts.auth.xboxlive.com/xsts/authorize", HttpMethod.Post, 3, content, "application/json", "*/*", null, RequireJson: true);
 		}
-		catch (HttpRequestCodeException ex)
+		catch (HttpRequestCodeException ex) when (interactive)
 		{
 			ProjectData.SetProjectError((Exception)ex);
 			HttpRequestCodeException ex2 = ex;
@@ -1452,7 +1517,7 @@ public sealed class ModLaunch
 		return (XSTSToken: val["Token"].ToString(), UHS: val["DisplayClaims"][(object)"xui"][(object)0][(object)"uhs"].ToString());
 	}
 
-	private static (string AccessToken, int ExpiresAt) MsLoginStep4((string XSTSToken, string UHS) Tokens)
+	private static (string AccessToken, int ExpiresAt) MsLoginStep4((string XSTSToken, string UHS) Tokens, bool interactive = true)
 	{
 		//IL_0026: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0030: Expected Obj, but got Unknown
@@ -1469,7 +1534,7 @@ public sealed class ModLaunch
 		{
 			text = ModNet.NetRequestByClientRetry("https://api.minecraftservices.com/authentication/login_with_xbox", HttpMethod.Post, null, content, "application/json", "*/*", null, RequireJson: true);
 		}
-		catch (HttpRequestCodeException ex)
+		catch (HttpRequestCodeException ex) when (interactive)
 		{
 			ProjectData.SetProjectError((Exception)ex);
 			HttpRequestCodeException ex2 = ex;
@@ -1532,7 +1597,7 @@ public sealed class ModLaunch
 		}
 	}
 
-	private static (string UUID, string UserName, string ProfileJson) MsLoginStep6(string AccessToken)
+	private static (string UUID, string UserName, string ProfileJson) MsLoginStep6(string AccessToken, bool interactive = true, bool fresh = false)
 	{
 		//IL_0057: Unknown result type (might be due to invalid IL or missing references)
 		//IL_005d: Expected Obj, but got Unknown
@@ -1543,13 +1608,13 @@ public sealed class ModLaunch
 		string text;
 		try
 		{
-			text = ModNet.NetRequestByClientMultiple("https://api.minecraftservices.com/minecraft/profile", null, 2, null, "application/json", "*/*", new string[1, 2] { 
-			{
-				"Authorization",
-				"Bearer " + AccessToken
-			} }, RequireJson: true);
+			string[,] headers = fresh
+				? new[,] { { "Authorization", "Bearer " + AccessToken }, { "Cache-Control", "no-cache, no-store" } }
+				: new[,] { { "Authorization", "Bearer " + AccessToken } };
+			text = ModNet.NetRequestByClientMultiple("https://api.minecraftservices.com/minecraft/profile", null, 2, null,
+				"application/json", "*/*", headers, RequireJson: true);
 		}
-		catch (HttpRequestCodeException ex)
+		catch (HttpRequestCodeException ex) when (interactive)
 		{
 			ProjectData.SetProjectError((Exception)ex);
 			HttpRequestCodeException ex2 = ex;
@@ -2137,7 +2202,7 @@ public sealed class ModLaunch
 		yield return (Key: "${libraries_directory}", Value: PathUtils.ToShortPath(ModMinecraft.McFolderSelected + "libraries"));
 		yield return (Key: "${pure_directory}", Value: ModBase.PathPure.Value.TrimEnd('\\'));
 		yield return (Key: "${launcher_name}", Value: "PCL");
-		yield return (Key: "${launcher_version}", Value: Conversions.ToString(408));
+		yield return (Key: "${launcher_version}", Value: Conversions.ToString(ModBase.VersionCode));
 		yield return (Key: "${version_name}", Value: ModMinecraft.McInstanceSelected.Name);
 		checked
 		{

@@ -56,6 +56,7 @@ public partial class FormMain : Window, IComponentConnector
 		SetupUI = DownloadMod,
 		SetupSystem = DownloadPack,
 		SetupModPresets = 7,
+		SetupAccounts = 8,
 
 		OtherAbout = SetupLink,
 		OtherTest = DownloadMod,
@@ -437,11 +438,11 @@ public partial class FormMain : Window, IComponentConnector
 		ModMain.FrmLaunchLeft = new PageLaunchLeft();
 		ModMain.FrmLaunchRight = new PageLaunchRight();
 		int num = Settings.Get<int>("SystemLastVersionReg");
-		if (num < 408)
+		if (num < ModBase.VersionCode)
 		{
 			UpgradeSub(num);
 		}
-		else if (num > 408)
+		else if (num > ModBase.VersionCode)
 		{
 			DowngradeSub(num);
 		}
@@ -603,6 +604,7 @@ public partial class FormMain : Window, IComponentConnector
 			StartFormShowAnimationDeferred();
 			ModAnimation.AniStart();
 			ModMain.TimerMainStart();
+			_ = MigrateSavedAccountsAsync();
 			ModBase.RunInNewThread(() =>
 			{
 				try
@@ -625,6 +627,12 @@ public partial class FormMain : Window, IComponentConnector
 		}
 	}
 
+	private async System.Threading.Tasks.Task MigrateSavedAccountsAsync()
+	{
+		if (await AccountSessions.MigrateLegacyAsync() && !ModBase.IsProgramEnding)
+			ModMain.FrmLaunchLeft?.RefreshSavedSessions();
+	}
+
 	private void RunCountSub()
 	{
 		Settings.Set("SystemCount", checked(Settings.Get<int>("SystemCount") + 1));
@@ -633,12 +641,12 @@ public partial class FormMain : Window, IComponentConnector
 	private void UpgradeSub(int LastVersionCode)
 	{
 		Logger.Info($"版本号从 {LastVersionCode} 升高到 {ModBase.VersionCode}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\FormMain.xaml.vb");
-		Settings.Set("SystemLastVersionReg", 408);
+		Settings.Set("SystemLastVersionReg", ModBase.VersionCode);
 		int num = Settings.Get<int>("SystemHighestBetaVersionReg");
-		if (num < 408)
+		if (num < ModBase.VersionCode)
 		{
-			Settings.Set("SystemHighestBetaVersionReg", 408);
-			Logger.Info($"最高版本号从 {num} 升高到 {408}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\FormMain.xaml.vb");
+			Settings.Set("SystemHighestBetaVersionReg", ModBase.VersionCode);
+			Logger.Info($"最高版本号从 {num} 升高到 {ModBase.VersionCode}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\FormMain.xaml.vb");
 		}
 		if (Settings.Get<int>("LaunchArgumentWindowType") == 5)
 		{
@@ -653,16 +661,6 @@ public partial class FormMain : Window, IComponentConnector
 		{
 			FileUtils.Copy(ModBase.PathTemp + "CustomSkin.png", Paths.AppDataThenName + "CustomSkin.png");
 			Logger.Info("已移动离线自定义皮肤 (264)", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\FormMain.xaml.vb");
-		}
-		if (!Settings.Get<bool>("CacheMsV2Migrated"))
-		{
-			Settings.Set("CacheMsV2Migrated", true);
-			Settings.Set("CacheMsV2OAuthRefresh", Settings.Get<string>("CacheMsOAuthRefresh"));
-			Settings.Set("CacheMsV2Access", Settings.Get<string>("CacheMsAccess"));
-			Settings.Set("CacheMsV2ProfileJson", Settings.Get<string>("CacheMsProfileJson"));
-			Settings.Set("CacheMsV2Uuid", Settings.Get<string>("CacheMsUuid"));
-			Settings.Set("CacheMsV2Name", Settings.Get<string>("CacheMsName"));
-			Logger.Info("已从老版本迁移微软登录结果", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\FormMain.xaml.vb");
 		}
 		if (Settings.HasSaved("ToolDownloadTranslate") && !Settings.HasSaved("ToolDownloadTranslateV2"))
 		{
@@ -681,7 +679,7 @@ public partial class FormMain : Window, IComponentConnector
 	private void DowngradeSub(int LastVersionCode)
 	{
 		Logger.Info($"版本号从 {LastVersionCode} 降低到 {ModBase.VersionCode}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\FormMain.xaml.vb");
-		Settings.Set("SystemLastVersionReg", 408);
+		Settings.Set("SystemLastVersionReg", ModBase.VersionCode);
 	}
 
 	private void FormMain_Closing(object sender, CancelEventArgs e)
@@ -2169,6 +2167,7 @@ public partial class FormMain : Window, IComponentConnector
 		yield return () => GetVisibleSubTab(BtnTitleSelect3, "UiHiddenSetupUi", () => ModMain.FrmSetupLeft?.PageGet(PageSubType.SetupUI));
 		yield return () => GetVisibleSubTab(BtnTitleSelect3, "UiHiddenSetupSystem", () => ModMain.FrmSetupLeft?.PageGet(PageSubType.SetupSystem));
 		yield return () => BtnTitleSelect3.Visibility == Visibility.Visible ? (MyPageRight)ModMain.FrmSetupLeft?.PageGet(PageSubType.SetupModPresets) : null;
+		yield return () => BtnTitleSelect3.Visibility == Visibility.Visible ? (MyPageRight)ModMain.FrmSetupLeft?.PageGet(PageSubType.SetupAccounts) : null;
 		yield return () => GetVisibleSubTab(BtnTitleSelect4, "UiHiddenOtherAbout", () => ModMain.FrmOtherLeft?.PageGet(PageSubType.OtherAbout));
 		yield return () => GetVisibleSubTab(BtnTitleSelect4, "UiHiddenOtherTest", () => ModMain.FrmOtherLeft?.PageGet(PageSubType.OtherTest));
 	}

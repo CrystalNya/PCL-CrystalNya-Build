@@ -900,41 +900,39 @@ public sealed class ModAnimation
 		}, "MyMsgBox " + id);
 	}
 
-	internal static void RefreshModSelectionBar(MyCard card, MyCard listCard, TranslateTransform offset,
-		int count, ref int previousCount, string animationName)
+	internal static void RefreshModSelectionBar(MyCard card, TranslateTransform offset, MyScrollViewer scroll,
+		FrameworkElement clearance, int count, ref int previousCount, string animationName, FrameworkElement selectedRow = null)
 	{
-		int oldCount = previousCount;
+		bool wasShown = previousCount > 0;
 		previousCount = count;
 		bool shown = count > 0;
-		listCard.Margin = new Thickness(0, 0, 0, shown ? 95 : 15);
 		card.IsHitTestVisible = shown;
-		if (AniControlEnabled != 0)
+		scroll.UpdateSelectionClearance(clearance, card, shown, selectedRow);
+
+		void Hide()
+		{
+			if (clearance.Height == 0) card.Visibility = Visibility.Hidden;
+		}
+
+		if (!card.IsLoaded || AniControlEnabled != 0 || (!shown && card.Opacity == 0))
 		{
 			AniStop(animationName);
-			card.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+			if (shown) card.Visibility = Visibility.Visible;
+			else Hide();
 			card.Opacity = shown ? 1 : 0;
-			offset.Y = shown ? -25 : -10;
+			offset.Y = shown ? 0 : 10;
+			return;
 		}
-		else if (count > oldCount)
+		if (shown == wasShown) return;
+
+		card.Visibility = Visibility.Visible;
+		int duration = shown ? 150 : 110;
+		AniStart(new[]
 		{
-			card.Visibility = Visibility.Visible;
-			AniStart(new[]
-			{
-				AaOpacityTo(card, 1, 60, ease: EaseLinearDefault),
-				AaDoubleTo(offset, TranslateTransform.YProperty, -27, 120, ease: EaseOutWeak),
-				AaDouble(offset, TranslateTransform.YProperty, 3, 150, 120, new AniEaseInoutFluent(AniEasePower.Weak)),
-				AaDouble(offset, TranslateTransform.YProperty, -1, 90, 270, new AniEaseInoutFluent(AniEasePower.Weak))
-			}, animationName);
-		}
-		else if (!shown && oldCount != 0)
-		{
-			AniStart(new[]
-			{
-				AaOpacityTo(card, 0, 90, ease: EaseLinearDefault),
-				AaDoubleTo(offset, TranslateTransform.YProperty, -10, 90, ease: new AniEaseInFluent()),
-				AaCode(() => card.Visibility = Visibility.Collapsed, After: true)
-			}, animationName);
-		}
+			AaOpacityTo(card, shown ? 1 : 0, duration),
+			AaDoubleTo(offset, TranslateTransform.YProperty, shown ? 0 : 10, duration),
+			AaCode(() => { if (!shown) Hide(); }, After: true)
+		}, animationName);
 	}
 
 	public static void AniStart(IList AniGroup, string Name = "", bool RefreshTime = false)

@@ -88,7 +88,8 @@ public class Settings
 		public void Save(ModMinecraft.McInstance Instance = null)
 		{
 			string text = Conversions.ToString(GetCache(Instance));
-			Logger.Trace(string.Format("保存设置：{0} = {1}{2}", Key, text, ((object)Instance == null) ? "" : $"（实例：{Instance?.PathVersion}）"), (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageSetup\\Settings.vb");
+			string logValue = Encrypted ? "已隐藏" : text;
+			Logger.Trace(string.Format("保存设置：{0} = {1}{2}", Key, logValue, ((object)Instance == null) ? "" : $"（实例：{Instance?.PathVersion}）"), (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageSetup\\Settings.vb");
 			// 全部设置以明文保存，不做加密
 			switch (Source)
 			{
@@ -106,7 +107,7 @@ public class Settings
 				{
 					ProjectData.SetProjectError(ex3);
 					Exception ex4 = ex3;
-					Logger.Warn(ex4, $"写入设置失败（{Key} → {text}）", (LogBehavior)2, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageSetup\\Settings.vb");
+					Logger.Warn(ex4, $"写入设置失败（{Key}）", (LogBehavior)2, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageSetup\\Settings.vb");
 					ProjectData.ClearProjectError();
 					break;
 				}
@@ -379,6 +380,10 @@ public class Settings
 		try
 		{
 			Value = RuntimeHelpers.GetObjectValue(Conversion.CTypeDynamic(RuntimeHelpers.GetObjectValue(Value), value.Type));
+			if (AccountSessions.TrySetSetting(Key, Value))
+			{
+				return;
+			}
 			if (value.GetCache(Instance) == null)
 			{
 				Get(Key, Instance);
@@ -397,7 +402,7 @@ public class Settings
 		{
 			ProjectData.SetProjectError(ex);
 			Exception ex2 = ex;
-			Logger.Error(ex2, $"设置设置项时出错（{Key}, {RuntimeHelpers.GetObjectValue(Value)}）", (LogBehavior)4, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageSetup\\Settings.vb");
+			Logger.Error(ex2, $"设置设置项时出错（{Key}）", (LogBehavior)4, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageSetup\\Settings.vb");
 			ProjectData.ClearProjectError();
 		}
 	}
@@ -418,6 +423,10 @@ public class Settings
 
 	public static object Get(string Key, ModMinecraft.McInstance Instance = null)
 	{
+		if (AccountSessions.TryGetSetting(Key, out object sessionValue))
+		{
+			return sessionValue;
+		}
 		Setting value = null;
 		if (!Entries.TryGetValue(Key, out value))
 		{

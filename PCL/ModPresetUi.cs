@@ -14,22 +14,51 @@ namespace PCL;
 
 internal static class ModPresetUi
 {
-	internal static void AddProject(ResourceProject project)
+	internal static void AddProject(ResourceProject project) => AddProjects(new[] { project });
+
+	internal static bool CanAddProject(ResourceProject project) =>
+		project is not null && (project.Types & ResourceTypes.Mod) != 0 &&
+		(project.Platform is ResourcePlatforms.CurseForge or ResourcePlatforms.Modrinth) &&
+		!string.IsNullOrWhiteSpace(project.Id);
+
+	internal static void AddProjects(IReadOnlyList<ResourceProject> projects)
 	{
 		try
 		{
+			var recognized = projects.Where(CanAddProject).ToArray();
+			int unknown = projects.Count - recognized.Length;
+			if (recognized.Length == 0)
+			{
+				ModMain.Hint("所选 Mod 没有可识别的 Modrinth 或 CurseForge 来源。", ModMain.HintType.Red);
+				return;
+			}
+			var entries = recognized.GroupBy(project => (project.Platform, project.Id))
+				.Select(group => new ModPresetEntry(group.Key.Platform, group.Key.Id, group.First().RawName))
+				.ToArray();
+
 			var presets = ModPresetStore.Load();
 			var panel = new StackPanel { MinWidth = 380 };
+			if (projects.Count > 1)
+			{
+				panel.Children.Add(new TextBlock
+				{
+					Text = $"已识别 {entries.Length} 个 Mod" + (unknown == 0 ? "" : $"，将跳过 {unknown} 个未识别来源的文件"),
+					Margin = new Thickness(4, 0, 4, 8),
+					TextWrapping = TextWrapping.Wrap
+				});
+			}
 			var search = new MySearchBox { HintText = "搜索预设名称", Margin = new Thickness(0, 0, 0, 8) };
 			panel.Children.Add(search);
 			var rows = new List<MyListItem>();
 			foreach (var preset in presets)
 			{
-				bool included = preset.Mods.Any(mod => mod.Platform == project.Platform && mod.ProjectId == project.Id);
+				int included = entries.Count(entry => preset.Mods.Any(mod => mod.Matches(entry)));
+				string info = included == 0 ? $"{preset.Mods.Count} 个 Mod" :
+					included == entries.Length ? "已加入" : $"已包含所选的 {included} 个 Mod";
 				var row = new MyListItem
 				{
 					Title = preset.Name,
-					Info = included ? "已加入" : $"{preset.Mods.Count} 个 Mod",
+					Info = info,
 					Height = 42,
 					Type = MyListItem.CheckType.Clickable,
 					IsScaleAnimationEnabled = false,
@@ -62,24 +91,22 @@ internal static class ModPresetUi
 			};
 			int? selection = ModMain.MyMsgBoxSelect(panel, "加入 Mod 预设", "取消");
 			if (!selection.HasValue) return;
-			string name;
-			if (selection.Value == presets.Count)
+			bool createPreset = selection.Value == presets.Count;
+			string name = createPreset ? PromptName(presets, "新建 Mod 预设") : presets[selection.Value].Name;
+			if (name == null) return;
+
+			int added = ModPresetStore.AddMods(name, entries, createPreset);
+			var summaries = new List<string> { $"已向预设「{name}」加入 {added} 个 Mod" };
+			int duplicates = recognized.Length - added;
+			if (duplicates > 0)
 			{
-				name = PromptName(presets, "新建 Mod 预设");
-				if (name == null) return;
-				if (!ModPresetStore.Create(name))
-				{
-					ModMain.Hint("已有同名 Mod 预设。", ModMain.HintType.Red);
-					return;
-				}
+				summaries.Add($"{duplicates} 个重复或已加入");
 			}
-			else
+			if (unknown > 0)
 			{
-				name = presets[selection.Value].Name;
+				summaries.Add($"{unknown} 个未识别来源");
 			}
-			ModMain.Hint(ModPresetStore.AddMod(name, project)
-				? $"已加入 Mod 预设「{name}」"
-				: $"此 Mod 已在预设「{name}」中", ModMain.HintType.Green);
+			ModMain.Hint(string.Join("，", summaries) + "。", added > 0 ? ModMain.HintType.Green : ModMain.HintType.Blue);
 		}
 		catch (Exception ex)
 		{

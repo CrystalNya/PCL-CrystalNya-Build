@@ -43,6 +43,8 @@ public partial class PageLoginMsSkin : Grid, IComponentConnector
 
 	public static ModLaunch.McLoginMs GetLoginData()
 	{
+		if (AccountSessions.GetActive("Ms") is AccountSessions.Session active)
+			return AccountSessions.MicrosoftInput(active);
 		if (ModLaunch.McLoginMsLoader.State == ModBase.LoadState.Finished)
 		{
 			return new ModLaunch.McLoginMs

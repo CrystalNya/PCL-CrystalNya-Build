@@ -3,63 +3,63 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PCL" PanScroll="PanBack">
   <Grid>
     <local:MyScrollViewer x:Name="PanBack" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="25,10" Grid.IsSharedSizeScope="True">
-        <local:MyCard x:Name="CardPreset" Title="Mod 预设" Margin="0,15,0,0">
-          <StackPanel Margin="25,37,25,15">
-            <Grid Margin="0,0,0,10">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition />
-              </Grid.ColumnDefinitions>
-              <TextBlock Text="选择预设" VerticalAlignment="Center" Margin="0,0,25,0" />
-              <local:MyComboBox x:Name="ComboModPreset" Grid.Column="1" Height="28"
-                                AutomationProperties.Name="选择 Mod 预设" SelectionChanged="PresetSelectionChanged" />
-            </Grid>
-            <WrapPanel>
-              <local:MyButton Text="新建预设" Width="110" Height="35" Margin="0,0,10,5" Click="CreateClick" />
-              <local:MyButton x:Name="BtnRename" Text="重命名" Width="110" Height="35" Margin="0,0,10,5" Click="RenameClick" IsEnabled="False" />
-              <local:MyButton x:Name="BtnDuplicate" Text="复制预设" Width="110" Height="35" Margin="0,0,10,5" Click="DuplicateClick" IsEnabled="False" />
-              <local:MyButton x:Name="BtnDelete" Text="删除预设" Width="110" Height="35" Margin="0,0,0,5" Click="DeleteClick" IsEnabled="False" />
-            </WrapPanel>
-          </StackPanel>
-        </local:MyCard>
-        <local:MySearchBox x:Name="SearchMods" Margin="0,15" HintText="搜索 Mod 名称 / 来源" TextChanged="SearchModsChanged" />
-        <local:MyCard Margin="0,0,0,15">
-          <Grid Margin="15,15,0,15" Height="35">
+      <StackPanel Margin="25,10">
+        <local:MyCard Title="当前预设" Margin="0,15,0,15">
+          <Grid Margin="15,35,15,15">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <local:MyButton x:Name="BtnInstall" Grid.Column="0" MinWidth="110" Text="安装到版本" Padding="13,0"
-                            Margin="0,0,15,0" HorizontalAlignment="Left" ColorType="Highlight"
-                            Click="InstallClick" IsEnabled="False" ToolTip="安装匹配游戏版本和加载器的最新 Release" />
-            <local:MyButton Grid.Column="1" MinWidth="110" Text="查找 Mod" Padding="13,0" Margin="0,0,15,0"
-                            HorizontalAlignment="Left" Click="FindModClick" />
-            <local:MyButton x:Name="BtnSelectAll" Grid.Column="2" MinWidth="110" Text="全选" Padding="13,0"
-                            Margin="0,0,15,0" HorizontalAlignment="Left" Click="SelectAllClick" />
+            <local:MyComboBox x:Name="ComboModPreset" Height="28" VerticalAlignment="Center" Margin="0,0,15,0"
+                              AutomationProperties.Name="选择 Mod 预设" SelectionChanged="PresetSelectionChanged" />
+            <local:MyButton x:Name="BtnCreatePreset" Grid.Column="1" Text="新建预设" Width="110" Height="35"
+                            Margin="0,0,15,0" Click="CreateClick" />
+            <local:MyButton x:Name="BtnManagePreset" Grid.Column="2" Text="管理预设" Width="110" Height="35"
+                            Click="ManagePresetClick" IsEnabled="False">
+              <FrameworkElement.ContextMenu>
+                <ContextMenu Placement="Bottom" VerticalOffset="4" MinWidth="110">
+                  <local:MyMenuItem Header="重命名预设" Click="RenameClick" />
+                  <local:MyMenuItem Header="复制预设" Click="DuplicateClick" />
+                  <Separator />
+                  <local:MyMenuItem Header="删除预设" Click="DeleteClick" />
+                </ContextMenu>
+              </FrameworkElement.ContextMenu>
+            </local:MyButton>
           </Grid>
         </local:MyCard>
-        <local:MyCard x:Name="CardMods" VerticalAlignment="Top" Margin="0,0,0,15" Title=" " MinHeight="55">
-          <StackPanel x:Name="PanFilter" Margin="15,13,0,0" Orientation="Horizontal"
-                      VerticalAlignment="Top" HorizontalAlignment="Left" Height="28">
-            <local:MyRadioButton x:Name="BtnFilterAll" ColorType="Highlight" VerticalAlignment="Center"
-                                 Margin="2,0" Text="全部 (0)" Checked="True" Check="FilterChanged" />
-            <local:MyRadioButton x:Name="BtnFilterModrinth" ColorType="Highlight" VerticalAlignment="Center"
-                                 Margin="2,0" Text="Modrinth" Visibility="Collapsed" Check="FilterChanged" />
-            <local:MyRadioButton x:Name="BtnFilterCurseForge" ColorType="Highlight" VerticalAlignment="Center"
-                                 Margin="2,0" Text="CurseForge" Visibility="Collapsed" Check="FilterChanged" />
-          </StackPanel>
-          <StackPanel x:Name="PanMods" Margin="20,48,18,22" VerticalAlignment="Top" />
-          <TextBlock x:Name="LabEmpty" Text="（空）" Margin="20,48,18,22" HorizontalAlignment="Center"
-                     VerticalAlignment="Top" Foreground="{DynamicResource ColorBrushGray4}" />
+        <local:MySearchBox x:Name="SearchMods" Margin="0,0,0,15" HintText="搜索预设内的 Mod 名称 / 来源" TextChanged="SearchModsChanged" />
+        <local:MyCard Margin="0,0,0,15">
+          <WrapPanel Margin="15,15,0,5">
+            <local:MyButton x:Name="BtnInstall" Width="110" Height="35" Text="安装到版本" Margin="0,0,15,10" ColorType="Highlight"
+                            Click="InstallClick" IsEnabled="False" ToolTip="安装匹配游戏版本和加载器的最新 Release" />
+            <local:MyButton Text="查找 Mod" Width="110" Height="35" Margin="0,0,15,10" Click="FindModClick" />
+            <local:MyButton x:Name="BtnSelectAll" Text="全选" Width="110" Height="35" Margin="0,0,15,10" Click="SelectAllClick" />
+          </WrapPanel>
         </local:MyCard>
+        <local:MyCard VerticalAlignment="Top" Margin="0,0,0,15">
+          <StackPanel Margin="15,13,15,16">
+            <WrapPanel x:Name="PanFilter" Margin="0,0,0,5">
+              <local:MyRadioButton x:Name="BtnFilterAll" ColorType="Highlight" VerticalAlignment="Center"
+                                   Margin="2,0" Text="全部 (0)" Checked="True" Check="FilterChanged" />
+              <local:MyRadioButton x:Name="BtnFilterModrinth" ColorType="Highlight" VerticalAlignment="Center"
+                                   Margin="2,0" Text="Modrinth" Visibility="Collapsed" Check="FilterChanged" />
+              <local:MyRadioButton x:Name="BtnFilterCurseForge" ColorType="Highlight" VerticalAlignment="Center"
+                                   Margin="2,0" Text="CurseForge" Visibility="Collapsed" Check="FilterChanged" />
+            </WrapPanel>
+            <StackPanel x:Name="PanMods" Margin="4,0" />
+            <TextBlock x:Name="LabEmpty" Text="预设内暂无 Mod" Margin="8,12"
+                       HorizontalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{DynamicResource ColorBrushGray4}" />
+          </StackPanel>
+        </local:MyCard>
+        <Border x:Name="SelectionClearance" Height="0" IsHitTestVisible="False" />
       </StackPanel>
     </local:MyScrollViewer>
-    <local:MyCard x:Name="CardSelect" Visibility="Collapsed" Opacity="0" HorizontalAlignment="Center"
-                  VerticalAlignment="Bottom" Margin="25,25,25,0" UseAnimation="False">
+    <local:MyCard x:Name="CardSelect" Panel.ZIndex="1" Visibility="Hidden" Opacity="0" Height="60" HorizontalAlignment="Center"
+                  VerticalAlignment="Bottom" Margin="25,0,25,20" UseAnimation="False" IsHitTestVisible="False">
       <UIElement.RenderTransform>
-        <TranslateTransform x:Name="TransSelect" Y="-10" />
+        <TranslateTransform x:Name="TransSelect" Y="10" />
       </UIElement.RenderTransform>
       <TextBlock x:Name="LabSelect" HorizontalAlignment="Center" VerticalAlignment="Top"
                  Margin="9" Foreground="{DynamicResource ColorBrush2}" />

@@ -50,7 +50,7 @@ public partial class PageLoginNide : Grid, IComponentConnector
 
 	public static ModLaunch.McLoginServer GetLoginData()
 	{
-		string text = (Information.IsNothing(ModMinecraft.McInstanceSelected) ? Settings.Get<string>("CacheNideServer") : Settings.Get<string>("VersionServerNide", ModMinecraft.McInstanceSelected));
+		string baseUrl = AccountSessions.CurrentServer("Nide");
 		if (ModMain.FrmLoginNide == null)
 		{
 			return new ModLaunch.McLoginServer(ModLaunch.McLoginType.Nide)
@@ -60,7 +60,7 @@ public partial class PageLoginNide : Grid, IComponentConnector
 				Password = "",
 				Description = "统一通行证",
 				Type = ModLaunch.McLoginType.Nide,
-				BaseUrl = "https://auth.mc-user.com:233/" + text + "/authserver"
+				BaseUrl = baseUrl
 			};
 		}
 		return new ModLaunch.McLoginServer(ModLaunch.McLoginType.Nide)
@@ -70,7 +70,7 @@ public partial class PageLoginNide : Grid, IComponentConnector
 			Password = ModMain.FrmLoginNide.TextPass.Password.Replace("\u00a8", "").Trim(),
 			Description = "统一通行证",
 			Type = ModLaunch.McLoginType.Nide,
-			BaseUrl = "https://auth.mc-user.com:233/" + text + "/authserver"
+			BaseUrl = baseUrl
 		};
 	}
 

@@ -7,3 +7,4 @@ PCL_deps/
 .vsconfig
 deps/*/bin/
 deps/*/obj/
+PCL/Session/

@@ -166,28 +166,50 @@ internal static class ModPresetStore
 		}
 	}
 
-	internal static bool AddMod(string presetName, ResourceProject project)
+	internal static int AddMods(string presetName, IReadOnlyCollection<ModPresetEntry> entries, bool createPreset)
 	{
-		var entry = CreateEntry(project);
+		if (entries == null)
+		{
+			throw new ArgumentNullException(nameof(entries));
+		}
+		if (entries.Count == 0)
+		{
+			return 0;
+		}
+
 		lock (SyncRoot)
 		{
 			List<ModPreset> presets = Read();
 			int index = Find(presets, presetName);
-			if (index < 0)
+			if (createPreset ? index >= 0 : index < 0)
 			{
-				throw new InvalidOperationException("找不到指定的 Mod 预设。");
+				throw new InvalidOperationException(createPreset ? "已有同名 Mod 预设。" : "找不到指定的 Mod 预设。");
 			}
 
-			ModPreset preset = presets[index];
-			if (preset.Mods.Any(mod => mod.Matches(entry)))
+			var mods = createPreset ? new List<ModPresetEntry>() : new List<ModPresetEntry>(presets[index].Mods);
+			var identities = new HashSet<(ResourcePlatforms, string)>(mods.Select(mod => (mod.Platform, mod.ProjectId)));
+			int added = 0;
+			foreach (ModPresetEntry entry in entries)
 			{
-				return false;
+				if (identities.Add((entry.Platform, entry.ProjectId)))
+				{
+					mods.Add(entry);
+					added++;
+				}
+			}
+			if (added == 0)
+			{
+				return 0;
 			}
 
-			var mods = new List<ModPresetEntry>(preset.Mods) { entry };
-			presets[index] = new ModPreset(preset.Name, mods);
+			var updated = new ModPreset(createPreset ? presetName : presets[index].Name, mods);
+			if (createPreset)
+				presets.Add(updated);
+			else
+				presets[index] = updated;
+
 			Write(presets);
-			return true;
+			return added;
 		}
 	}
 
@@ -240,20 +262,6 @@ internal static class ModPresetStore
 			Write(presets);
 			return true;
 		}
-	}
-
-
-	private static ModPresetEntry CreateEntry(ResourceProject project)
-	{
-		if (project == null)
-		{
-			throw new ArgumentNullException(nameof(project));
-		}
-		if ((project.Types & ResourceTypes.Mod) == 0)
-		{
-			throw new ArgumentException("只能将 Mod 加入预设。", nameof(project));
-		}
-		return new ModPresetEntry(project.Platform, project.Id, project.RawName);
 	}
 
 

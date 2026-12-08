@@ -30,7 +30,8 @@ public partial class PageLoginMs : StackPanel, IComponentConnector
 	{
 		//IL_004d: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0053: Expected Obj, but got Unknown
-		int selectedIndex = ComboAccounts.SelectedIndex;
+		string selectedId = (ComboAccounts.SelectedItem as MyListItem)?.Tag as string;
+		selectedId = AccountSessions.ResolveId(selectedId, "Ms");
 		ComboAccounts.Items.Clear();
 		ComboAccounts.Items.Add(new MyComboBoxItem
 		{
@@ -38,13 +39,12 @@ public partial class PageLoginMs : StackPanel, IComponentConnector
 		});
 		try
 		{
-			JObject val = (JObject)StringExtensions.DeserializeJson(Settings.Get<string>("LoginMsJson"));
-			foreach (KeyValuePair<string, JToken> item in val)
+			foreach (var session in AccountSessions.List().Where(item => item.Provider == "Ms" && item.Get("OAuthRefresh").Length > 0))
 			{
 				MyListItem myListItem = (MyListItem)((DataTemplate)FindResource("ComboBoxItemTemplateWithDelete")).LoadContent();
-				myListItem.Tag = item.Value.ToString();
-				myListItem.Title = item.Key;
-				myListItem.Buttons.ElementAtOrDefault(0).Tag = item.Key;
+				myListItem.Tag = session.Id;
+				myListItem.Title = session.Name;
+				myListItem.Buttons.ElementAtOrDefault(0).Tag = session.Id;
 				ComboAccounts.Items.Add(myListItem);
 			}
 		}
@@ -52,11 +52,34 @@ public partial class PageLoginMs : StackPanel, IComponentConnector
 		{
 			ProjectData.SetProjectError(ex);
 			Exception ex2 = ex;
-			Logger.Error(ex2, "微软登录信息出错，登录信息已被重置", (LogBehavior)2, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageLaunch\\PageLoginMs.xaml.vb");
-			Settings.Set("LoginMsJson", "{}");
+			Logger.Warn("读取已保存的微软账号失败。");
 			ProjectData.ClearProjectError();
 		}
-		ComboAccounts.SelectedIndex = (KeepInput ? Math.Max(0, selectedIndex) : 0);
+		ComboAccounts.SelectedItem = (KeepInput ? ComboAccounts.Items.OfType<MyListItem>().FirstOrDefault(item => Equals(item.Tag, selectedId)) : null)
+			?? ComboAccounts.Items[0];
+	}
+
+	internal void DeleteSavedAccount(string id)
+	{
+		if (string.IsNullOrEmpty(id)) return;
+		if (ModLaunch.McLoginMsLoader.State == ModBase.LoadState.Loading)
+		{
+			ModMain.Hint("请等待微软登录结束后再删除会话。");
+			return;
+		}
+		try
+		{
+			AccountSessions.Delete(id, "Ms");
+			Reload(KeepInput: true);
+		}
+		catch (System.IO.IOException)
+		{
+			ModMain.Hint("无法删除账号会话。", ModMain.HintType.Red);
+		}
+		catch (UnauthorizedAccessException)
+		{
+			ModMain.Hint("没有删除账号会话的权限。", ModMain.HintType.Red);
+		}
 	}
 
 	private void ComboAccounts_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -78,6 +101,8 @@ public partial class PageLoginMs : StackPanel, IComponentConnector
 	{
 		if (ModMain.FrmLoginMs == null)
 		{
+			if (AccountSessions.GetActive("Ms") is AccountSessions.Session active)
+				return AccountSessions.MicrosoftInput(active);
 			return new ModLaunch.McLoginMs
 			{
 				OAuthRefreshToken = Settings.Get<string>("CacheMsV2OAuthRefresh"),
@@ -87,18 +112,11 @@ public partial class PageLoginMs : StackPanel, IComponentConnector
 		ModLaunch.McLoginMs result = null;
 		ModBase.RunInUiWait(() =>
 		{
-			if (ModMain.FrmLoginMs.ComboAccounts.SelectedIndex == 0)
+			result = new ModLaunch.McLoginMs();
+			if (ModMain.FrmLoginMs.ComboAccounts.SelectedItem is MyListItem item && item.Tag is string id &&
+			    AccountSessions.Get(id, "Ms") is AccountSessions.Session session)
 			{
-				result = new ModLaunch.McLoginMs();
-			}
-			else
-			{
-				MyListItem myListItem = (MyListItem)ModMain.FrmLoginMs.ComboAccounts.SelectedItem;
-				result = new ModLaunch.McLoginMs
-				{
-					OAuthRefreshToken = Conversions.ToString(myListItem.Tag),
-					UserName = myListItem.Title
-				};
+				result = AccountSessions.MicrosoftInput(session);
 			}
 		});
 		return result;
@@ -120,6 +138,11 @@ public partial class PageLoginMs : StackPanel, IComponentConnector
 
 	private void BtnLogin_Click(object sender, EventArgs e)
 	{
+		if (ModLaunch.McLoginMsLoader.State == ModBase.LoadState.Loading)
+		{
+			ModMain.Hint("请等待当前微软账号登录结束。");
+			return;
+		}
 		ComboAccounts.IsEnabled = false;
 		BtnLogin.IsEnabled = false;
 		BtnLogin.Text = "0%";

@@ -494,7 +494,7 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 		case 0:
 			if (RadioLoginType5.Checked)
 			{
-				pageType = ((Operators.CompareString(Settings.Get<string>("CacheMsV2Access"), "", TextCompare: false) != 0) ? PageType.MsSkin : PageType.Ms);
+				pageType = (Settings.Get<string>("CacheMsV2OAuthRefresh").Length != 0 ? PageType.MsSkin : PageType.Ms);
 				Settings.Set("LoginType", ModLaunch.McLoginType.Ms);
 			}
 			else
@@ -508,7 +508,7 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 			RadioLoginType0.Visibility = Visibility.Visible;
 			break;
 		case 1:
-			pageType = ((Operators.CompareString(Settings.Get<string>("CacheMsV2Access"), "", TextCompare: false) != 0) ? PageType.MsSkin : PageType.Ms);
+			pageType = (Settings.Get<string>("CacheMsV2OAuthRefresh").Length != 0 ? PageType.MsSkin : PageType.Ms);
 			Settings.Set("LoginType", ModLaunch.McLoginType.Ms);
 			PanType.Visibility = Visibility.Collapsed;
 			PanTypeOne.Visibility = Visibility.Visible;
@@ -526,7 +526,8 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 			LabTypeOne.Text = "离线登录";
 			break;
 		case 3:
-			pageType = ((Operators.CompareString(Settings.Get<string>("CacheNideAccess"), "", TextCompare: false) != 0) ? PageType.NideSkin : PageType.Nide);
+			pageType = Settings.Get<string>("CacheNideAccess").Length != 0 &&
+			           AccountSessions.CanUseActiveServer("Nide", AccountSessions.CurrentServer("Nide")) ? PageType.NideSkin : PageType.Nide;
 			Settings.Set("LoginType", ModLaunch.McLoginType.Nide);
 			PanType.Visibility = Visibility.Collapsed;
 			PanTypeOne.Visibility = Visibility.Visible;
@@ -534,7 +535,8 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 			LabTypeOne.Text = "统一通行证登录";
 			break;
 		case 4:
-			pageType = ((Operators.CompareString(Settings.Get<string>("CacheAuthAccess"), "", TextCompare: false) != 0) ? PageType.AuthSkin : PageType.Auth);
+			pageType = Settings.Get<string>("CacheAuthAccess").Length != 0 &&
+			           AccountSessions.CanUseActiveServer("Auth", AccountSessions.CurrentServer("Auth")) ? PageType.AuthSkin : PageType.Auth;
 			Settings.Set("LoginType", ModLaunch.McLoginType.Auth);
 			PanType.Visibility = Visibility.Collapsed;
 			PanTypeOne.Visibility = Visibility.Visible;
@@ -569,6 +571,28 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 		}
 	}
 
+	internal void RefreshSavedSessions(bool selectMicrosoft = false)
+	{
+		if (selectMicrosoft) RadioLoginType5.Checked = true;
+		RefreshPage(KeepInput: true, Anim: false);
+		switch (PageCurrent)
+		{
+			case PageType.Ms: ModMain.FrmLoginMs.Reload(KeepInput: true); break;
+			case PageType.MsSkin:
+				ModMain.FrmLoginMsSkin.Reload(KeepInput: true);
+				SkinMs.Start();
+				break;
+			case PageType.NideSkin:
+				ModMain.FrmLoginNideSkin.Reload(KeepInput: true);
+				SkinNide.Start();
+				break;
+			case PageType.AuthSkin:
+				ModMain.FrmLoginAuthSkin.Reload(KeepInput: true);
+				SkinAuth.Start();
+				break;
+		}
+	}
+
 	private void RadioLoginType_Change(object sender, bool raiseByMouse)
 	{
 		if (raiseByMouse)
@@ -593,7 +617,7 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 		});
 		string item = Data.Input.Item1;
 		string item2 = Data.Input.Item2;
-		if (Operators.CompareString(item, "", TextCompare: false) == 0)
+		if (string.IsNullOrEmpty(item2))
 		{
 			Data.Output = ModBase.PathImage + "Skins/" + ModMinecraft.McSkinSex(Conversions.ToString(ModLaunch.McLoginLegacyUuid(item))) + ".png";
 			Logger.Info("获取微软正版皮肤失败，ID 为空", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageLaunch\\PageLaunchLeft.xaml.vb");

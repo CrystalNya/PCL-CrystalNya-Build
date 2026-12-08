@@ -27,6 +27,42 @@ public partial class MySkin : Grid, IComponentConnector
 {
 	public delegate void ClickEventHandler(object sender, MouseButtonEventArgs e);
 
+	private static readonly Dictionary<string, string> CapeNames = new()
+	{
+		{ "Migrator", "迁移者披风" },
+		{ "MapMaker", "Realms 地图制作者披风" },
+		{ "Moderator", "Mojira 管理员披风" },
+		{ "Translator-Chinese", "Crowdin 中文翻译者披风" },
+		{ "Translator", "Crowdin 翻译者披风" },
+		{ "Cobalt", "Cobalt 披风" },
+		{ "Vanilla", "原版披风" },
+		{ "Minecon2011", "Minecon 2011 参与者披风" },
+		{ "Minecon2012", "Minecon 2012 参与者披风" },
+		{ "Minecon2013", "Minecon 2013 参与者披风" },
+		{ "Minecon2015", "Minecon 2015 参与者披风" },
+		{ "Minecon2016", "Minecon 2016 参与者披风" },
+		{ "Cherry Blossom", "樱花披风" },
+		{ "15th Anniversary", "15 周年纪念披风" },
+		{ "Purple Heart", "紫色心形披风" },
+		{ "Follower's", "追随者披风" },
+		{ "MCC 15th Year", "MCC 15 周年披风" },
+		{ "Minecraft Experience", "村民救援披风" },
+		{ "Mojang Office", "Mojang 办公室披风" },
+		{ "Home", "家园披风" },
+		{ "Menace", "入侵披风" },
+		{ "Yearn", "渴望披风" },
+		{ "Common", "普通披风" },
+		{ "Pan", "薄煎饼披风" },
+		{ "Founder's", "创始人披风" },
+		{ "Copper", "铜披风" },
+		{ "Zombie Horse", "僵尸马披风" },
+		{ "Builder", "建造者披风" },
+		{ "Crafter", "工匠披风" }
+	};
+
+	internal static string CapeName(string alias) => string.IsNullOrWhiteSpace(alias)
+		? "披风" : CapeNames.TryGetValue(alias, out string name) ? name : alias;
+
 	[CompilerGenerated]
 	internal sealed class _Closure_0024__22_002D0
 	{
@@ -139,38 +175,6 @@ public partial class MySkin : Grid, IComponentConnector
 		{
 			try
 			{
-				Dictionary<string, string> dictionary = new Dictionary<string, string>
-				{
-					{ "Migrator", "迁移者披风" },
-					{ "MapMaker", "Realms 地图制作者披风" },
-					{ "Moderator", "Mojira 管理员披风" },
-					{ "Translator-Chinese", "Crowdin 中文翻译者披风" },
-					{ "Translator", "Crowdin 翻译者披风" },
-					{ "Cobalt", "Cobalt 披风" },
-					{ "Vanilla", "原版披风" },
-					{ "Minecon2011", "Minecon 2011 参与者披风" },
-					{ "Minecon2012", "Minecon 2012 参与者披风" },
-					{ "Minecon2013", "Minecon 2013 参与者披风" },
-					{ "Minecon2015", "Minecon 2015 参与者披风" },
-					{ "Minecon2016", "Minecon 2016 参与者披风" },
-					{ "Cherry Blossom", "樱花披风" },
-					{ "15th Anniversary", "15 周年纪念披风" },
-					{ "Purple Heart", "紫色心形披风" },
-					{ "Follower's", "追随者披风" },
-					{ "MCC 15th Year", "MCC 15 周年披风" },
-					{ "Minecraft Experience", "村民救援披风" },
-					{ "Mojang Office", "Mojang 办公室披风" },
-					{ "Home", "家园披风" },
-					{ "Menace", "入侵披风" },
-					{ "Yearn", "渴望披风" },
-					{ "Common", "普通披风" },
-					{ "Pan", "薄煎饼披风" },
-					{ "Founder's", "创始人披风" },
-					{ "Copper", "铜披风" },
-					{ "Zombie Horse", "僵尸马披风" },
-					{ "Builder", "建造者披风" },
-					{ "Crafter", "工匠披风" }
-				};
 				List<IMyRadio> list = new List<IMyRadio>
 				{
 					new MyRadioBox
@@ -185,14 +189,9 @@ public partial class MySkin : Grid, IComponentConnector
 				};
 				foreach (JToken item in (IEnumerable<JToken>)_0024VB_0024Local_SkinData["capes"])
 				{
-					string text = item[(object)"alias"].ToString();
-					if (dictionary.ContainsKey(text))
-					{
-						text = dictionary[text];
-					}
 					MyRadioBox myRadioBox = new MyRadioBox
 					{
-						Text = text
+						Text = CapeName(item.Value<string>("alias"))
 					};
 					JToken val = item[(object)"state"];
 					myRadioBox.Checked = Operators.CompareString((val != null) ? val.ToString() : null, "ACTIVE", TextCompare: false) == 0;
@@ -370,29 +369,7 @@ public partial class MySkin : Grid, IComponentConnector
 					return;
 				}
 				ImgBack.Tag = Address;
-				int num = (int)Math.Round((double)myBitmap.Pic.Width / 64.0);
-				if (myBitmap.Pic.Width < 32 || myBitmap.Pic.Height < 32)
-				{
-					ImgFore.Source = null;
-					ImgBack.Source = null;
-					throw new Exception("图片大小不足，长为 " + Conversions.ToString(myBitmap.Pic.Height) + "，宽为 " + Conversions.ToString(myBitmap.Pic.Width));
-				}
-				if (myBitmap.Pic.Width >= 64 && myBitmap.Pic.Height >= 32)
-				{
-					if (myBitmap.Pic.GetPixel(1, 1).A == 0 || myBitmap.Pic.GetPixel(myBitmap.Pic.Width - 1, myBitmap.Pic.Height - 1).A == 0 || myBitmap.Pic.GetPixel(myBitmap.Pic.Width - 2, (int)Math.Round((double)myBitmap.Pic.Height / 2.0 - 2.0)).A == 0 || (myBitmap.Pic.GetPixel(1, 1) != myBitmap.Pic.GetPixel(num * 41, num * 9) && myBitmap.Pic.GetPixel(myBitmap.Pic.Width - 1, myBitmap.Pic.Height - 1) != myBitmap.Pic.GetPixel(num * 41, num * 9) && myBitmap.Pic.GetPixel(myBitmap.Pic.Width - 2, (int)Math.Round((double)myBitmap.Pic.Height / 2.0 - 2.0)) != myBitmap.Pic.GetPixel(num * 41, num * 9)))
-					{
-						ImgFore.Source = myBitmap.Clip(num * 40, num * 8, num * 8, num * 8);
-					}
-					else
-					{
-						ImgFore.Source = null;
-					}
-				}
-				else
-				{
-					ImgFore.Source = null;
-				}
-				ImgBack.Source = myBitmap.Clip(num * 8, num * 8, num * 8, num * 8);
+				ShowAvatar(AvatarLayers(myBitmap));
 				Logger.Info($"载入头像成功：{Loader.Name}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageLaunch\\MySkin.xaml.vb");
 			}
 			catch (Exception ex3)
@@ -403,6 +380,39 @@ public partial class MySkin : Grid, IComponentConnector
 				ProjectData.ClearProjectError();
 			}
 		}
+	}
+
+	internal static (ImageSource Face, ImageSource Overlay) AvatarLayers(MyBitmap skin)
+	{
+		var bitmap = skin.Pic;
+		int scale = Math.Max(1, (int)Math.Round(bitmap.Width / 64.0));
+		int size = scale * 8;
+		if (bitmap.Width < 32 || bitmap.Height < 32 || bitmap.Width < size * 2 || bitmap.Height < size * 2)
+			throw new InvalidDataException("皮肤图片尺寸不足。");
+
+		ImageSource Crop(int x)
+		{
+			var region = skin.Clip(x, size, size, size);
+			using (region.Pic) return region;
+		}
+
+		bool hasOverlay = bitmap.Width >= size * 6 && bitmap.Width >= 64 && bitmap.Height > size + scale;
+		if (hasOverlay)
+		{
+			var first = bitmap.GetPixel(1, 1);
+			var last = bitmap.GetPixel(bitmap.Width - 1, bitmap.Height - 1);
+			var middle = bitmap.GetPixel(bitmap.Width - 2, bitmap.Height / 2 - 2);
+			var hat = bitmap.GetPixel(size * 5 + scale, size + scale);
+			hasOverlay = first.A == 0 || last.A == 0 || middle.A == 0 ||
+			             (hat != first && hat != last && hat != middle);
+		}
+		return (Crop(size), hasOverlay ? Crop(size * 5) : null);
+	}
+
+	internal void ShowAvatar((ImageSource Face, ImageSource Overlay) avatar)
+	{
+		ImgBack.Source = avatar.Face;
+		ImgFore.Source = avatar.Overlay;
 	}
 
 	public void Clear()

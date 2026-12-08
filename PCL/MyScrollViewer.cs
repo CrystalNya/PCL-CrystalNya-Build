@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CrystalNyaCore;
 
 namespace PCL;
@@ -24,6 +25,8 @@ public class MyScrollViewer : ScrollViewer
 	private long SignalSetTick;
 
 	private bool SignalRunning;
+	private DispatcherOperation _selectionReveal;
+	private (double Original, double Revealed)? _selectionScroll;
 
 	private const double SignalTau = 0.075;
 
@@ -39,7 +42,11 @@ public class MyScrollViewer : ScrollViewer
 		PreviewKeyDown += MyScrollViewer_PreviewKeyDown;
 		ScrollChanged += MyScrollViewer_ScrollChanged;
 		IsVisibleChanged += MyScrollViewer_IsVisibleChanged;
-		Unloaded += (_, _) => StopSignal();
+		Unloaded += (_, _) =>
+		{
+			StopSignal();
+			CancelSelectionReveal();
+		};
 		Loaded += (object a0, RoutedEventArgs a1) =>
 		{
 			Load();
@@ -109,6 +116,8 @@ public class MyScrollViewer : ScrollViewer
 
 	public void PerformVerticalOffsetDelta(double Delta)
 	{
+		CancelSelectionReveal();
+		_selectionScroll = null;
 		double max = Math.Max(0.0, ExtentHeight - ViewportHeight);
 		if (SignalTarget < 0.0)
 		{
@@ -169,8 +178,67 @@ public class MyScrollViewer : ScrollViewer
 		CompositionTarget.Rendering -= SignalTick;
 	}
 
+	internal void UpdateSelectionClearance(FrameworkElement clearance, FrameworkElement footer, bool shown, FrameworkElement row)
+	{
+		if (!shown)
+		{
+			CancelSelectionReveal();
+			clearance.Height = 0;
+			if (_selectionScroll is { } scroll && (Math.Abs(VerticalOffset - scroll.Revealed) < 1 ||
+				Math.Abs(VerticalOffset - scroll.Original) < 1))
+			{
+				SetSelectionOffset(scroll.Original);
+			}
+			_selectionScroll = null;
+			return;
+		}
+
+		double clearanceHeight = footer.Height + footer.Margin.Bottom + 4;
+		if (clearance.Height == 0 && !SignalRunning && VerticalOffset >= ScrollableHeight - 1)
+		{
+			// Replace a sticky ScrollToBottom before increasing the extent.
+			SetSelectionOffset(VerticalOffset);
+		}
+		clearance.Height = clearanceHeight;
+		if (row is null) return;
+		CancelSelectionReveal();
+		_selectionReveal = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+		{
+			_selectionReveal = null;
+			if (!footer.IsHitTestVisible || !row.IsVisible ||
+			    GetTemplateChild("PART_ScrollContentPresenter") is not FrameworkElement viewport ||
+			    !viewport.IsAncestorOf(row)) return;
+
+			double top = row.TranslatePoint(new Point(), viewport).Y;
+			double covered = top + row.ActualHeight - (viewport.ActualHeight - clearanceHeight);
+			if (top >= viewport.ActualHeight || covered <= 0) return;
+			double target = Math.Min(ScrollableHeight, VerticalOffset + covered);
+			if (target <= VerticalOffset) return;
+
+			_selectionScroll = (_selectionScroll?.Original ?? VerticalOffset, target);
+			SetSelectionOffset(target);
+		}));
+	}
+
+	private void CancelSelectionReveal()
+	{
+		_selectionReveal?.Abort();
+		_selectionReveal = null;
+	}
+
+	private void SetSelectionOffset(double offset)
+	{
+		StopSignal();
+		ScrollInfo?.SetVerticalOffset(offset);
+		ScrollToVerticalOffset(offset);
+	}
+
 	private void MyScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
 	{
+		if (e.VerticalChange != 0 && _selectionScroll is { } scroll && Math.Abs(e.VerticalOffset - scroll.Revealed) >= 1)
+		{
+			_selectionScroll = null;
+		}
 		// 不是本帧由平滑滚动造成的位移（拖滚动条、ScrollToHome、内容重排…）→ 目标立刻跟随实际位置
 		if (e.VerticalChange != 0.0 && ModBase.GetTimeMs() - SignalSetTick > 40L)
 		{

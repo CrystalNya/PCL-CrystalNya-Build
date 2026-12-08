@@ -110,11 +110,11 @@ public partial class PageSetupModPresets : MyPageRight
 					Tag = mod
 				};
 				AutomationProperties.SetName(row, $"{mod.Name} · {mod.Platform}");
-				row.Changed += (_, _) =>
+				row.Changed += (_, e) =>
 				{
 					if (!_changingSelection)
 					{
-						RefreshActions();
+						RefreshActions(e.RaiseByMouse && row.Checked ? row : null);
 					}
 				};
 				row.KeyDown += (_, args) =>
@@ -133,7 +133,7 @@ public partial class PageSetupModPresets : MyPageRight
 
 	private void RefreshVisibleMods()
 	{
-		if (PanMods == null || LabEmpty == null || _changingSelection)
+		if (PanMods == null || LabEmpty == null || CardSelect == null || _changingSelection)
 		{
 			return;
 		}
@@ -177,7 +177,12 @@ public partial class PageSetupModPresets : MyPageRight
 		}
 
 		LabEmpty.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-		LabEmpty.Text = SelectedPreset?.Mods.Count > 0 ? "没有匹配的 Mod" : "（空）";
+		LabEmpty.Text = SelectedPreset switch
+		{
+			null => "暂无预设",
+			{ Mods.Count: 0 } => "预设内暂无 Mod",
+			_ => "没有匹配的 Mod"
+		};
 		RefreshActions();
 	}
 
@@ -228,12 +233,13 @@ public partial class PageSetupModPresets : MyPageRight
 		RefreshActions();
 	}
 
-	private void RefreshActions()
+	private void RefreshActions(FrameworkElement selectedRow = null)
 	{
 		var preset = SelectedPreset;
 		int visible = PanMods.Children.Count;
 		int selected = PanMods.Children.OfType<MyListItem>().Count(row => row.Checked);
-		BtnRename.IsEnabled = BtnDuplicate.IsEnabled = BtnDelete.IsEnabled = preset != null;
+		ComboModPreset.IsEnabled = BtnManagePreset.IsEnabled = preset != null;
+		BtnCreatePreset.ColorType = preset == null ? MyButton.ColorState.Highlight : MyButton.ColorState.Normal;
 		BtnSelectAll.IsEnabled = visible > 0;
 		BtnSelectAll.Text = visible > 0 && selected == visible ? "取消全选" : "全选";
 		BtnInstall.IsEnabled = !_installing && preset?.Mods.Count > 0;
@@ -241,8 +247,8 @@ public partial class PageSetupModPresets : MyPageRight
 		{
 			LabSelect.Text = $"已选择 {selected} 个 Mod";
 		}
-		ModAnimation.RefreshModSelectionBar(CardSelect, CardMods, TransSelect, selected,
-			ref _shownSelectionCount, "Mod Preset Sidebar");
+		ModAnimation.RefreshModSelectionBar(CardSelect, TransSelect, PanBack, SelectionClearance, selected,
+			ref _shownSelectionCount, "Mod Preset Sidebar", selectedRow);
 	}
 
 	private void FindModClick(object sender, MouseButtonEventArgs e)
@@ -255,7 +261,14 @@ public partial class PageSetupModPresets : MyPageRight
 		EditName("新建 Mod 预设", ModPresetStore.Create);
 	}
 
-	private void RenameClick(object sender, MouseButtonEventArgs e)
+	private void ManagePresetClick(object sender, MouseButtonEventArgs e)
+	{
+		var menu = BtnManagePreset.ContextMenu;
+		menu.PlacementTarget = BtnManagePreset;
+		menu.IsOpen = true;
+	}
+
+	private void RenameClick(object sender, RoutedEventArgs e)
 	{
 		if (SelectedPreset is ModPreset preset)
 		{
@@ -263,7 +276,7 @@ public partial class PageSetupModPresets : MyPageRight
 		}
 	}
 
-	private void DuplicateClick(object sender, MouseButtonEventArgs e)
+	private void DuplicateClick(object sender, RoutedEventArgs e)
 	{
 		if (SelectedPreset is ModPreset preset)
 		{
@@ -293,7 +306,7 @@ public partial class PageSetupModPresets : MyPageRight
 		}
 	}
 
-	private void DeleteClick(object sender, MouseButtonEventArgs e)
+	private void DeleteClick(object sender, RoutedEventArgs e)
 	{
 		var preset = SelectedPreset;
 		if (preset == null || ModMain.MyMsgBox($"要删除预设「{preset.Name}」吗？已安装的 Mod 会保留。",

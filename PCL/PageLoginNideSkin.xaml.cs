@@ -37,15 +37,16 @@ public partial class PageLoginNideSkin : Grid, IComponentConnector
 
 	public static ModLaunch.McLoginServer GetLoginData()
 	{
-		string text = (Information.IsNothing(ModMinecraft.McInstanceSelected) ? Settings.Get<string>("CacheNideServer") : Settings.Get<string>("VersionServerNide", ModMinecraft.McInstanceSelected));
+		string baseUrl = AccountSessions.CurrentServer("Nide");
+		bool useSaved = AccountSessions.CanUseActiveServer("Nide", baseUrl);
 		return new ModLaunch.McLoginServer(ModLaunch.McLoginType.Nide)
 		{
 			Token = "Nide",
-			UserName = Settings.Get<string>("CacheNideUsername"),
-			Password = Settings.Get<string>("CacheNidePass"),
+			UserName = useSaved ? Settings.Get<string>("CacheNideUsername") : "",
+			Password = useSaved ? Settings.Get<string>("CacheNidePass") : "",
 			Description = "统一通行证",
 			Type = ModLaunch.McLoginType.Nide,
-			BaseUrl = "https://auth.mc-user.com:233/" + text + "/authserver"
+			BaseUrl = baseUrl
 		};
 	}
 

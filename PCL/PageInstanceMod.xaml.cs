@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -309,6 +310,8 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 	private int BottomBarShownCount;
 
 	public List<string> SelectedMods;
+
+	private bool _addingToPreset;
 
 	private FilterType _Filter;
 
@@ -619,7 +622,9 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		}
 	}
 
-	public void RefreshBars()
+	public void RefreshBars() => RefreshBarsForSelection(null);
+
+	private void RefreshBarsForSelection(FrameworkElement selectedRow)
 	{
 		int num = 0;
 		int num2 = 0;
@@ -647,6 +652,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 			BtnFilterDisabled.Text = $"禁用 ({num4})";
 			BtnFilterDisabled.Visibility = ((Filter != FilterType.Disabled && num4 <= 0) ? Visibility.Collapsed : Visibility.Visible);
 			int count = SelectedMods.Count;
+			BtnSelectAddPreset.IsEnabled = count > 0 && !_addingToPreset;
 			bool flag = count > 0;
 			if (flag)
 			{
@@ -679,7 +685,8 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 				BtnSelectEnable.IsEnabled = isEnabled3;
 				BtnSelectUpdate.IsEnabled = isEnabled;
 			}
-			ModAnimation.RefreshModSelectionBar(CardSelect, PanListBack, TransSelect, count, ref BottomBarShownCount, "Mod Sidebar");
+			ModAnimation.RefreshModSelectionBar(CardSelect, TransSelect, PanBack, SelectionClearance, count, ref BottomBarShownCount,
+				"Mod Sidebar", selectedRow);
 		}
 	}
 
@@ -806,7 +813,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		{
 			SelectedMods.Remove(enabledName);
 		}
-		RefreshBars();
+		RefreshBarsForSelection(sender.Checked ? sender : null);
 	}
 
 	private void ChangeAllSelected(bool Value)
@@ -1078,6 +1085,47 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 				Logger.Warn(ex2, "初始化 Mod 更新失败", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
 				ProjectData.ClearProjectError();
 			}
+		}
+	}
+
+	private async void BtnSelectAddPreset_Click(object sender, ModBase.RouteEventArgs e)
+	{
+		var current = LocalResourceLoaders.LocalResourceLoader.Output;
+		if (_addingToPreset || current == null)
+			return;
+
+		var names = new HashSet<string>(SelectedMods, StringComparer.OrdinalIgnoreCase);
+		var selected = current.Where(mod => names.Contains(mod.EnabledName)).ToArray();
+		if (selected.Length == 0)
+			return;
+
+		_addingToPreset = true;
+		BtnSelectAddPreset.IsEnabled = false;
+		try
+		{
+			var online = LocalResourceLoaders.LocalResourceOnlineLoader;
+			bool StillHere() => ModMain.FrmMain?.PageRight == this &&
+				ReferenceEquals(LocalResourceLoaders.LocalResourceLoader.Output, current);
+			bool Identifying() => online.State == ModBase.LoadState.Loading &&
+				ReferenceEquals(online.Input.ModList, current) && selected.Any(mod => !ModPresetUi.CanAddProject(mod.Project));
+
+			if (Identifying())
+			{
+				ModMain.Hint("正在识别所选 Mod 的平台来源……", Log: false);
+				while (StillHere() && Identifying())
+					await Task.Delay(100);
+			}
+			if (StillHere())
+				ModPresetUi.AddProjects(selected.Select(mod => mod.Project).ToArray());
+		}
+		catch (Exception ex)
+		{
+			ModPresetUi.ShowError("加入 Mod 预设失败", ex);
+		}
+		finally
+		{
+			_addingToPreset = false;
+			BtnSelectAddPreset.IsEnabled = SelectedMods.Count > 0;
 		}
 	}
 
