@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:MyPageRight x:Class="PCL.PageSetupModPresets" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PCL" PanScroll="PanBack">
+  <Grid>
+    <local:MyScrollViewer x:Name="PanBack" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="25,10" Grid.IsSharedSizeScope="True">
+        <local:MyCard x:Name="CardPreset" Title="Mod 预设" Margin="0,15,0,0">
+          <StackPanel Margin="25,37,25,15">
+            <Grid Margin="0,0,0,10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="选择预设" VerticalAlignment="Center" Margin="0,0,25,0" />
+              <local:MyComboBox x:Name="ComboModPreset" Grid.Column="1" Height="28"
+                                AutomationProperties.Name="选择 Mod 预设" SelectionChanged="PresetSelectionChanged" />
+            </Grid>
+            <WrapPanel>
+              <local:MyButton Text="新建预设" Width="110" Height="35" Margin="0,0,10,5" Click="CreateClick" />
+              <local:MyButton x:Name="BtnRename" Text="重命名" Width="110" Height="35" Margin="0,0,10,5" Click="RenameClick" IsEnabled="False" />
+              <local:MyButton x:Name="BtnDuplicate" Text="复制预设" Width="110" Height="35" Margin="0,0,10,5" Click="DuplicateClick" IsEnabled="False" />
+              <local:MyButton x:Name="BtnDelete" Text="删除预设" Width="110" Height="35" Margin="0,0,0,5" Click="DeleteClick" IsEnabled="False" />
+            </WrapPanel>
+          </StackPanel>
+        </local:MyCard>
+        <local:MySearchBox x:Name="SearchMods" Margin="0,15" HintText="搜索 Mod 名称 / 来源" TextChanged="SearchModsChanged" />
+        <local:MyCard Margin="0,0,0,15">
+          <Grid Margin="15,15,0,15" Height="35">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+            </Grid.ColumnDefinitions>
+            <local:MyButton x:Name="BtnInstall" Grid.Column="0" MinWidth="110" Text="安装到版本" Padding="13,0"
+                            Margin="0,0,15,0" HorizontalAlignment="Left" ColorType="Highlight"
+                            Click="InstallClick" IsEnabled="False" ToolTip="安装匹配游戏版本和加载器的最新 Release" />
+            <local:MyButton Grid.Column="1" MinWidth="110" Text="查找 Mod" Padding="13,0" Margin="0,0,15,0"
+                            HorizontalAlignment="Left" Click="FindModClick" />
+            <local:MyButton x:Name="BtnSelectAll" Grid.Column="2" MinWidth="110" Text="全选" Padding="13,0"
+                            Margin="0,0,15,0" HorizontalAlignment="Left" Click="SelectAllClick" />
+          </Grid>
+        </local:MyCard>
+        <local:MyCard x:Name="CardMods" VerticalAlignment="Top" Margin="0,0,0,15" Title=" " MinHeight="55">
+          <StackPanel x:Name="PanFilter" Margin="15,13,0,0" Orientation="Horizontal"
+                      VerticalAlignment="Top" HorizontalAlignment="Left" Height="28">
+            <local:MyRadioButton x:Name="BtnFilterAll" ColorType="Highlight" VerticalAlignment="Center"
+                                 Margin="2,0" Text="全部 (0)" Checked="True" Check="FilterChanged" />
+            <local:MyRadioButton x:Name="BtnFilterModrinth" ColorType="Highlight" VerticalAlignment="Center"
+                                 Margin="2,0" Text="Modrinth" Visibility="Collapsed" Check="FilterChanged" />
+            <local:MyRadioButton x:Name="BtnFilterCurseForge" ColorType="Highlight" VerticalAlignment="Center"
+                                 Margin="2,0" Text="CurseForge" Visibility="Collapsed" Check="FilterChanged" />
+          </StackPanel>
+          <StackPanel x:Name="PanMods" Margin="20,48,18,22" VerticalAlignment="Top" />
+          <TextBlock x:Name="LabEmpty" Text="（空）" Margin="20,48,18,22" HorizontalAlignment="Center"
+                     VerticalAlignment="Top" Foreground="{DynamicResource ColorBrushGray4}" />
+        </local:MyCard>
+      </StackPanel>
+    </local:MyScrollViewer>
+    <local:MyCard x:Name="CardSelect" Visibility="Collapsed" Opacity="0" HorizontalAlignment="Center"
+                  VerticalAlignment="Bottom" Margin="25,25,25,0" UseAnimation="False">
+      <UIElement.RenderTransform>
+        <TranslateTransform x:Name="TransSelect" Y="-10" />
+      </UIElement.RenderTransform>
+      <TextBlock x:Name="LabSelect" HorizontalAlignment="Center" VerticalAlignment="Top"
+                 Margin="9" Foreground="{DynamicResource ColorBrush2}" />
+      <StackPanel Orientation="Horizontal" Margin="5,28,5,5">
+        <local:MyIconTextButton Text="移除" LogoScale="0.96" Logo="M520.192 0C408.43 0 317.44 82.87 313.563 186.734H52.736c-29.038 0-52.663 21.943-52.663 49.079s23.625 49.152 52.663 49.152h58.075v550.473c0 103.35 75.118 187.757 167.717 187.757h472.43c92.599 0 167.716-83.894 167.716-187.757V285.477h52.59c29.038 0 52.59-21.943 52.663-49.08-0.073-27.135-23.625-49.151-52.663-49.151H726.235C723.237 83.017 631.955 0 520.192 0zM404.846 177.957c3.803-50.03 50.176-89.015 107.447-89.015 57.197 0 103.57 38.985 106.788 89.015H404.92zM284.379 933.669c-33.353 0-69.997-39.351-69.997-95.525v-549.01H833.39v549.522c0 56.247-36.645 95.525-69.998 95.525H284.379v-0.512z M357.23 800.695a48.274 48.274 0 0 0 47.616-49.006V471.7a48.274 48.274 0 0 0-47.543-49.08 48.274 48.274 0 0 0-47.69 49.006V751.69c0 27.282 20.846 49.006 47.617 49.006z m166.62 0a48.274 48.274 0 0 0 47.688-49.006V471.7a48.274 48.274 0 0 0-47.689-49.08 48.274 48.274 0 0 0-47.543 49.006V751.69c0 27.282 21.431 49.006 47.543 49.006z m142.92 0a48.274 48.274 0 0 0 47.543-49.006V471.7a48.274 48.274 0 0 0-47.543-49.08 48.274 48.274 0 0 0-47.616 49.006V751.69c0 27.282 20.773 49.006 47.543 49.006z" Click="RemoveClick" />
+        <local:MyIconTextButton Text="取消选择" LogoScale="0.8" Logo="M867.648 951.296 512 595.648l-355.648 355.648c-11.52 11.52-30.272 11.52-41.856 0L72.64 909.44c-11.52-11.52-11.52-30.272 0-41.856L428.352 512 72.64 156.352c-11.52-11.52-11.52-30.272 0-41.856l41.856-41.856c11.52-11.52 30.272-11.52 41.856 0L512 428.288l355.648-355.648c11.52-11.52 30.272-11.52 41.856 0l41.856 41.856c11.52 11.52 11.52 30.272 0 41.856L595.648 512l355.648 355.648c11.52 11.52 11.52 30.272 0 41.856l-41.856 41.856C897.984 962.88 879.168 962.88 867.648 951.296L867.648 951.296z" Click="CancelSelectionClick" />
+      </StackPanel>
+    </local:MyCard>
+  </Grid>
+</local:MyPageRight>

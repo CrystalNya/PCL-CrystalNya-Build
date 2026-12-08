@@ -1,0 +1,9 @@
+bin/
+obj/
+PCL_deps/
+.vs/
+*.user
+*.suo
+.vsconfig
+deps/*/bin/
+deps/*/obj/

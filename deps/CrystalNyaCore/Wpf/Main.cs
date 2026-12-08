@@ -1,0 +1,8 @@
+namespace CrystalNyaCore.Wpf;
+public static class Main {
+
+    public static void Init() {
+        ModernTooltipService.Init();
+    }
+
+}
