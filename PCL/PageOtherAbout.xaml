@@ -17,9 +17,7 @@
           <local:MyListItem IsHitTestVisible="False" Title="龙腾猫跃" Margin="-5,0,15,0" Info="Plain Craft Launcher 的开发者！" Row="0" Column="1" />
           <local:MyListItem IsHitTestVisible="False" Title="HerobrineXia" Margin="-5,0,15,0" Info="Plain Craft Launcher 的协力开发者！" Row="1" Column="1" />
           <local:MyListItem IsHitTestVisible="False" Title="Crystal_Nya_" Margin="-5,0,15,0" Info="该 Build 的开发者！" Row="2" Column="1" />
-          <local:MyListItem x:Name="ItemAboutPcl" IsHitTestVisible="False" Title="PCL 版本" Margin="-5,0,15,0" Info="%VERSION%" Row="3" Column="1">
-            <!--Unknown connection ID: 3-->
-          </local:MyListItem>
+          <local:MyListItem x:Name="ItemAboutPcl" IsHitTestVisible="False" Title="PCL 版本" Margin="-5,0,15,0" Row="3" Column="1" />
           <Image Source="/Plain Craft Launcher 2;component/Images/Heads/LTCat.jpg" Grid.Row="0" Margin="3">
             <UIElement.Clip>
               <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />

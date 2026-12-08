@@ -614,11 +614,11 @@ public static class ModBase
 		}
 	}
 
-	public const string VersionBaseName = "1.1.1";
+	public const string VersionBaseName = "1.1.2";
 
 	public const string CommitHash = "";
 
-	public const int VersionCode = 410;
+	public const int VersionCode = 411;
 
 	public const string VersionDisplay = BuildTypeDisplay + " " + VersionBaseName;
 
