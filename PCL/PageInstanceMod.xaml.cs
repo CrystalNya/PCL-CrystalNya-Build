@@ -34,272 +34,6 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		CanUpdate
 	}
 
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__12_002D0
-	{
-		public MyLocalModItem _0024VB_0024Local_NewItem;
-
-		internal void _Lambda_0024__R4(LocalResourceFile a0)
-		{
-			_Lambda_0024__0();
-		}
-
-		internal void _Lambda_0024__0()
-		{
-			ModBase.RunInUi(_0024VB_0024Local_NewItem.Refresh);
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__14_002D0
-	{
-		public List<LocalResourceFile> _0024VB_0024Local_ShowingMods;
-
-		public _Closure_0024__14_002D0(_Closure_0024__14_002D0 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_ShowingMods = arg0._0024VB_0024Local_ShowingMods;
-			}
-		}
-
-		internal bool _Lambda_0024__1(string m)
-		{
-			_Closure_0024__14_002D1 arg = default;
-			_Closure_0024__14_002D1 CS_0024_003C_003E8__locals2 = default(_Closure_0024__14_002D1);
-			CS_0024_003C_003E8__locals2 = new _Closure_0024__14_002D1(arg);
-			CS_0024_003C_003E8__locals2._0024VB_0024Local_m = m;
-			return _0024VB_0024Local_ShowingMods.Any((LocalResourceFile s) => Operators.CompareString(s.EnabledName, CS_0024_003C_003E8__locals2._0024VB_0024Local_m, TextCompare: false) == 0);
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__14_002D1
-	{
-		public string _0024VB_0024Local_m;
-
-		public _Closure_0024__14_002D1(_Closure_0024__14_002D1 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_m = arg0._0024VB_0024Local_m;
-			}
-		}
-
-		internal bool _Lambda_0024__2(LocalResourceFile s)
-		{
-			return Operators.CompareString(s.EnabledName, _0024VB_0024Local_m, TextCompare: false) == 0;
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__20_002D0
-	{
-		public string _0024VB_0024Local_Extension;
-
-		public _Closure_0024__20_002D0(_Closure_0024__20_002D0 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_Extension = arg0._0024VB_0024Local_Extension;
-			}
-		}
-
-		internal bool _Lambda_0024__0(string t)
-		{
-			return Operators.CompareString(t, _0024VB_0024Local_Extension, TextCompare: false) == 0;
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__36_002D0
-	{
-		public LocalResourceFile _0024VB_0024Local_ModEntity;
-
-		public _Closure_0024__36_002D0(_Closure_0024__36_002D0 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_ModEntity = arg0._0024VB_0024Local_ModEntity;
-			}
-		}
-
-		internal bool _Lambda_0024__0(MyLocalModItem i)
-		{
-			return i.Entry == _0024VB_0024Local_ModEntity;
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__39_002D0
-	{
-		public IEnumerable<LocalResourceFile> _0024VB_0024Local_ModList;
-
-		public _Closure_0024__39_002D0(_Closure_0024__39_002D0 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_ModList = arg0._0024VB_0024Local_ModList;
-			}
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__39_002D1
-	{
-		public Dictionary<string, string> _0024VB_0024Local_FileCopyList;
-
-		public List<string> _0024VB_0024Local_FinishedFileNames;
-
-		public ModLoader.LoaderCombo<IEnumerable<LocalResourceFile>> _0024VB_0024Local_Loader;
-
-		public string _0024VB_0024Local_PathMods;
-
-		public _Closure_0024__39_002D0 _0024VB_0024NonLocal__0024VB_0024Closure_2;
-
-		public _Closure_0024__39_002D1(_Closure_0024__39_002D1 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_FileCopyList = arg0._0024VB_0024Local_FileCopyList;
-				_0024VB_0024Local_FinishedFileNames = arg0._0024VB_0024Local_FinishedFileNames;
-				_0024VB_0024Local_Loader = arg0._0024VB_0024Local_Loader;
-				_0024VB_0024Local_PathMods = arg0._0024VB_0024Local_PathMods;
-			}
-		}
-
-		internal void _Lambda_0024__R10(ModLoader.LoaderTask<int, int> a0)
-		{
-			_Lambda_0024__0();
-		}
-
-		internal void _Lambda_0024__0()
-		{
-			try
-			{
-				foreach (LocalResourceFile item in _0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList)
-				{
-					if (FileUtils.Exists(item.File.FullName))
-					{
-						FileUtils.Delete(item.File.FullName, true);
-					}
-					else
-					{
-						Logger.Warn($"未找到更新前的 Mod 文件，跳过对它的删除：{item.File.FullName}", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-					}
-				}
-				foreach (KeyValuePair<string, string> item2 in _0024VB_0024Local_FileCopyList)
-				{
-					if (DirectoryUtils.Exists(PathUtils.RemoveLastPart(item2.Value)))
-					{
-						FileUtils.Move(item2.Key, item2.Value);
-						_0024VB_0024Local_FinishedFileNames.Add(PathUtils.GetLastPart(item2.Value));
-					}
-					else
-					{
-						Logger.Warn($"更新后的目标文件夹已被删除：{item2.Value}", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-					}
-				}
-			}
-			catch (OperationCanceledException ex)
-			{
-				ProjectData.SetProjectError(ex);
-				OperationCanceledException ex2 = ex;
-				Logger.Warn((Exception)ex2, "替换旧版 Mod 文件时被主动取消", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				ProjectData.ClearProjectError();
-			}
-		}
-
-		internal void _Lambda_0024__R11(ModLoader.LoaderBase a0)
-		{
-			_Lambda_0024__1();
-		}
-
-		internal void _Lambda_0024__1()
-		{
-			switch (_0024VB_0024Local_Loader.State)
-			{
-			default:
-				return;
-			case ModBase.LoadState.Finished:
-				switch (_0024VB_0024Local_FinishedFileNames.Count)
-				{
-				case 0:
-					Logger.Info("没有 Mod 被成功更新", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-					break;
-				case 1:
-					ModMain.Hint($"已成功更新 {_0024VB_0024Local_FinishedFileNames.Single()}！", ModMain.HintType.Green);
-					break;
-				default:
-					ModMain.Hint($"已成功更新 {_0024VB_0024Local_FinishedFileNames.Count} 个 Mod！", ModMain.HintType.Green);
-					break;
-				}
-				break;
-			case ModBase.LoadState.Failed:
-				ModMain.Hint("Mod 更新失败：" + ExceptionExtensions.GetDisplay(_0024VB_0024Local_Loader.Error, false), ModMain.HintType.Red);
-				break;
-			case ModBase.LoadState.Canceled:
-				ModMain.Hint("Mod 更新已中止！");
-				break;
-			}
-			Logger.Info($"已从正在进行 Mod 更新的文件夹列表移除：{_0024VB_0024Local_PathMods}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-			UpdatingInstanceModFolders.Remove(_0024VB_0024Local_PathMods);
-			ModBase.RunInNewThread(() =>
-			{
-				try
-				{
-					foreach (string key in _0024VB_0024Local_FileCopyList.Keys)
-					{
-						FileUtils.Delete(key, false);
-					}
-				}
-				catch (Exception ex)
-				{
-					ProjectData.SetProjectError(ex);
-					Exception ex2 = ex;
-					Logger.Warn(ex2, "清理 Mod 更新缓存失败", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-					ProjectData.ClearProjectError();
-				}
-			}, "Clean Mod Update Cache", ThreadPriority.BelowNormal);
-		}
-
-		internal void _Lambda_0024__2()
-		{
-			try
-			{
-				foreach (string key in _0024VB_0024Local_FileCopyList.Keys)
-				{
-					FileUtils.Delete(key, false);
-				}
-			}
-			catch (Exception ex)
-			{
-				ProjectData.SetProjectError(ex);
-				Exception ex2 = ex;
-				Logger.Warn(ex2, "清理 Mod 更新缓存失败", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				ProjectData.ClearProjectError();
-			}
-		}
-	}
-
-	[CompilerGenerated]
-	internal sealed class _Closure_0024__41_002D0
-	{
-		public LocalResourceFile _0024VB_0024Local_ModEntity;
-
-		public _Closure_0024__41_002D0(_Closure_0024__41_002D0 arg0)
-		{
-			if (arg0 != null)
-			{
-				_0024VB_0024Local_ModEntity = arg0._0024VB_0024Local_ModEntity;
-			}
-		}
-
-		internal bool _Lambda_0024__3(MyLocalModItem i)
-		{
-			return i.Entry.Equals(_0024VB_0024Local_ModEntity);
-		}
-	}
 
 	private bool IsLoad;
 
@@ -313,7 +47,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	private FilterType _Filter;
 
-	public static List<string> UpdatingInstanceModFolders = new List<string>();
+	internal static readonly ConcurrentDictionary<string, byte> UpdatingInstanceModFolders = new(StringComparer.OrdinalIgnoreCase);
 
 	private List<LocalResourceFile> SearchResult;
 
@@ -361,6 +95,12 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 			LoaderInit();
 		};
 		PageExit += UnselectedAllWithAnimation;
+		PreviewKeyDown += (_, e) =>
+		{
+			if (e.Key != Key.Escape || Keyboard.Modifiers != ModifierKeys.None || SelectedMods.Count == 0) return;
+			ChangeAllSelected(false);
+			e.Handled = true;
+		};
 		IsLoad = false;
 		ModItems = new ConcurrentDictionary<string, MyLocalModItem>();
 		BottomBarShownCount = 0;
@@ -377,23 +117,23 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		{
 			PanBack.ScrollToHome();
 		}
-		checked
+		ModAnimation.AniControlEnabled++;
+		try
 		{
-			ModAnimation.AniControlEnabled++;
 			SelectedMods.Clear();
 			ReloadModList();
 			ChangeAllSelected(Value: false);
+		}
+		finally
+		{
 			ModAnimation.AniControlEnabled--;
-			if (IsLoad)
-			{
-				return;
-			}
-			IsLoad = true;
-			ModMain.FrmMain.KeyDown += FrmMain_KeyDown;
-			foreach (MyRadioButton child in PanFilter.Children)
-			{
-				child.LabText.Margin = new Thickness(-2.0, 0.0, 8.0, 0.0);
-			}
+		}
+		if (IsLoad) return;
+		IsLoad = true;
+		ModMain.FrmMain.KeyDown += FrmMain_KeyDown;
+		foreach (MyRadioButton child in PanFilter.Children)
+		{
+			child.LabText.Margin = new Thickness(-2.0, 0.0, 8.0, 0.0);
 		}
 	}
 
@@ -468,24 +208,19 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 	{
 		try
 		{
-			if (LocalResourceLoaders.LocalResourceLoader.Output.Any())
+			var mods = LocalResourceLoaders.LocalResourceLoader.Output ?? new List<LocalResourceFile>();
+			ModItems.Clear();
+			SelectedMods.Clear();
+			SearchResult = null;
+			foreach (var mod in mods)
 			{
-				PanBack.Visibility = Visibility.Visible;
-				PanEmpty.Visibility = Visibility.Collapsed;
-				ModItems.Clear();
-				foreach (LocalResourceFile item in LocalResourceLoaders.LocalResourceLoader.Output)
-				{
-					ModItems[item.EnabledName] = McModListItem(item);
-				}
-				Filter = FilterType.All;
-				SearchBox.Text = "";
-				RefreshUI();
+				ModItems[mod.EnabledName] = McModListItem(mod);
 			}
-			else
-			{
-				PanEmpty.Visibility = Visibility.Visible;
-				PanBack.Visibility = Visibility.Collapsed;
-			}
+			PanBack.Visibility = mods.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+			PanEmpty.Visibility = mods.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
+			SearchBox.Text = "";
+			Filter = FilterType.All;
+			RefreshUI();
 		}
 		catch (Exception ex)
 		{
@@ -498,23 +233,22 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	private MyLocalModItem McModListItem(LocalResourceFile Entry)
 	{
-		_Closure_0024__12_002D0 CS_0024_003C_003E8__locals3 = new _Closure_0024__12_002D0();
-		checked
+		ModAnimation.AniControlEnabled++;
+		try
 		{
-			ModAnimation.AniControlEnabled++;
-			CS_0024_003C_003E8__locals3._0024VB_0024Local_NewItem = new MyLocalModItem
+			var row = new MyLocalModItem
 			{
 				SnapsToDevicePixels = true,
 				Entry = Entry,
 				ButtonHandler = McModContent,
 				Checked = SelectedMods.Contains(Entry.EnabledName)
 			};
-			Entry.OnUpdate += (LocalResourceFile a0) =>
-			{
-				CS_0024_003C_003E8__locals3._Lambda_0024__0();
-			};
+			Entry.OnUpdate += _ => ModBase.RunInUi(row.Refresh);
+			return row;
+		}
+		finally
+		{
 			ModAnimation.AniControlEnabled--;
-			return CS_0024_003C_003E8__locals3._0024VB_0024Local_NewItem;
 		}
 	}
 
@@ -576,48 +310,36 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		sender.Buttons = new MyIconButton[4] { myIconButton2, myIconButton, myIconButton4, myIconButton3 };
 	}
 
+	private IEnumerable<LocalResourceFile> SearchResults =>
+		(IsSearching ? SearchResult : LocalResourceLoaders.LocalResourceLoader.Output) ?? Enumerable.Empty<LocalResourceFile>();
+
+	private IEnumerable<LocalResourceFile> SelectedEntries => PanList.Children.OfType<MyLocalModItem>()
+		.Where(row => row.Checked).Select(row => row.Entry);
+
 	public void RefreshUI()
 	{
-		_Closure_0024__14_002D0 arg = default;
-		_Closure_0024__14_002D0 CS_0024_003C_003E8__locals6 = default(_Closure_0024__14_002D0);
-		CS_0024_003C_003E8__locals6 = new _Closure_0024__14_002D0(arg);
-		if (PanList == null)
+		if (PanList == null) return;
+
+		var selected = new HashSet<string>(SelectedMods, StringComparer.Ordinal);
+		ModAnimation.AniControlEnabled++;
+		try
 		{
-			return;
+			// A collapsed panel still retains its children and can be reached by keyboard selection.
+			PanList.Children.Clear();
+			foreach (var mod in SearchResults)
+			{
+				if (!CanPassFilter(mod) || !ModItems.TryGetValue(mod.EnabledName, out var row)) continue;
+				row.Checked = selected.Contains(mod.EnabledName);
+				PanList.Children.Add(row);
+			}
+			PanList.Visibility = PanList.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+			LabNoMatches.Visibility = PanList.Children.Count == 0 && ModItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 		}
-		CS_0024_003C_003E8__locals6._0024VB_0024Local_ShowingMods = (IsSearching ? SearchResult : (LocalResourceLoaders.LocalResourceLoader.Output ?? new List<LocalResourceFile>())).Where((LocalResourceFile m) => CanPassFilter(m)).ToList();
-		checked
+		finally
 		{
-			ModAnimation.AniControlEnabled++;
-			if (CS_0024_003C_003E8__locals6._0024VB_0024Local_ShowingMods.Any())
-			{
-				PanList.Visibility = Visibility.Visible;
-				PanList.Children.Clear();
-				foreach (LocalResourceFile item in CS_0024_003C_003E8__locals6._0024VB_0024Local_ShowingMods)
-				{
-					MyLocalModItem value = null;
-					if (ModItems.TryGetValue(item.EnabledName, out value))
-					{
-						value.Checked = SelectedMods.Contains(item.EnabledName);
-						PanList.Children.Add(value);
-					}
-				}
-			}
-			else
-			{
-				PanList.Visibility = Visibility.Collapsed;
-			}
 			ModAnimation.AniControlEnabled--;
-			SelectedMods = SelectedMods.Where((string m) =>
-			{
-				_Closure_0024__14_002D1 arg2 = default;
-				_Closure_0024__14_002D1 CS_0024_003C_003E8__locals7 = default(_Closure_0024__14_002D1);
-				CS_0024_003C_003E8__locals7 = new _Closure_0024__14_002D1(arg2);
-				CS_0024_003C_003E8__locals7._0024VB_0024Local_m = m;
-				return CS_0024_003C_003E8__locals6._0024VB_0024Local_ShowingMods.Any((LocalResourceFile s) => Operators.CompareString(s.EnabledName, CS_0024_003C_003E8__locals7._0024VB_0024Local_m, TextCompare: false) == 0);
-			}).ToList();
-			RefreshBars();
 		}
+		RefreshBars();
 	}
 
 	public void RefreshBars() => RefreshBarsForSelection(null);
@@ -629,7 +351,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		int num3 = 0;
 		checked
 		{
-			foreach (LocalResourceFile item in IsSearching ? SearchResult : (LocalResourceLoaders.LocalResourceLoader.Output ?? new List<LocalResourceFile>()))
+			foreach (LocalResourceFile item in SearchResults)
 			{
 				num++;
 				if (item.HasUpdate)
@@ -649,39 +371,19 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 			BtnFilterEnabled.Visibility = ((Filter != FilterType.Enabled && (num2 <= 0 || num2 >= num)) ? Visibility.Collapsed : Visibility.Visible);
 			BtnFilterDisabled.Text = $"禁用 ({num4})";
 			BtnFilterDisabled.Visibility = ((Filter != FilterType.Disabled && num4 <= 0) ? Visibility.Collapsed : Visibility.Visible);
-			int count = SelectedMods.Count;
+			var selected = SelectedEntries.ToArray();
+			SelectedMods.Clear();
+			SelectedMods.AddRange(selected.Select(mod => mod.EnabledName));
+			int count = selected.Length;
+			BtnManageSelectAll.IsEnabled = PanList.Children.Count > 0;
+			BtnManageSelectAll.Text = count > 0 && count == PanList.Children.Count ? "取消全选" : "全选";
 			BtnSelectAddPreset.IsEnabled = count > 0 && !_addingToPreset;
-			bool flag = count > 0;
-			if (flag)
+			BtnSelectDisable.IsEnabled = selected.Any(mod => mod.IsEnabled);
+			BtnSelectEnable.IsEnabled = selected.Any(mod => !mod.IsEnabled);
+			BtnSelectUpdate.IsEnabled = selected.Any(mod => mod.HasUpdate);
+			if (count > 0)
 			{
 				LabSelect.Text = $"已选择 {count} 个文件";
-			}
-			if (flag)
-			{
-				bool isEnabled = false;
-				bool isEnabled2 = false;
-				bool isEnabled3 = false;
-				foreach (LocalResourceFile item2 in LocalResourceLoaders.LocalResourceLoader.Output)
-				{
-					if (SelectedMods.Contains(item2.EnabledName))
-					{
-						if (item2.HasUpdate)
-						{
-							isEnabled = true;
-						}
-						if (item2.IsEnabled)
-						{
-							isEnabled2 = true;
-						}
-						if (!item2.IsEnabled)
-						{
-							isEnabled3 = true;
-						}
-					}
-				}
-				BtnSelectDisable.IsEnabled = isEnabled2;
-				BtnSelectEnable.IsEnabled = isEnabled3;
-				BtnSelectUpdate.IsEnabled = isEnabled;
 			}
 			ModAnimation.RefreshModSelectionBar(CardSelect, TransSelect, PanBack, SelectionClearance, count, ref BottomBarShownCount,
 				"Mod Sidebar", selectedRow);
@@ -721,69 +423,71 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	public static bool InstallMods(IEnumerable<string> FilePathList)
 	{
-		_Closure_0024__20_002D0 arg = default;
-		_Closure_0024__20_002D0 CS_0024_003C_003E8__locals2 = default(_Closure_0024__20_002D0);
-		CS_0024_003C_003E8__locals2 = new _Closure_0024__20_002D0(arg);
-		CS_0024_003C_003E8__locals2._0024VB_0024Local_Extension = StringExtensions.Lower(StringExtensions.AfterLast(FilePathList.First(), ".", false));
-		if (!new string[4] { "jar", "litemod", "disabled", "old" }.Any((string t) => Operators.CompareString(t, CS_0024_003C_003E8__locals2._0024VB_0024Local_Extension, TextCompare: false) == 0))
+		var files = FilePathList.Select(path => (Path: path, Name: ModFileTransfer.InstallName(path))).ToArray();
+		if (files.Length == 0 || files[0].Name == null) return false;
+		if (files.Any(file => file.Name == null))
 		{
-			return false;
+			ModMain.Hint("所选文件中包含非 Mod 文件，请分开安装。", ModMain.HintType.Red);
+			return true;
 		}
-		Logger.Info("文件为 jar/litemod 格式，尝试作为 Mod 安装", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-		if (FilePathList.First().Contains(":\\$RECYCLE.BIN\\"))
+		if (files.Any(file => file.Path.IndexOf(@":\$RECYCLE.BIN\", StringComparison.OrdinalIgnoreCase) >= 0))
 		{
 			ModMain.Hint("请先将文件从回收站还原，再尝试安装！", ModMain.HintType.Red);
 			return true;
 		}
-		ModMinecraft.McInstance mcInstance = ModMinecraft.McInstanceSelected;
-		if (ModMain.FrmMain.PageCurrent == FormMain.PageType.InstanceSetup)
+		if (files.Select(file => file.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != files.Length)
 		{
-			mcInstance = PageInstanceLeft.Instance;
+			ModMain.Hint("所选 Mod 安装后会重名，请分开安装。", ModMain.HintType.Red);
+			return true;
 		}
-		if (ModMain.FrmMain.PageCurrent == FormMain.PageType.InstanceSelect || (object)mcInstance == null || !mcInstance.Modable)
+
+		bool inSettings = ModMain.FrmMain.PageCurrent == FormMain.PageType.InstanceSetup;
+		bool inModManager = inSettings && ModMain.FrmMain.PageCurrentSub == FormMain.PageSubType.InstanceMod;
+		var instance = inSettings ? PageInstanceLeft.Instance : ModMinecraft.McInstanceSelected;
+		if (ModMain.FrmMain.PageCurrent == FormMain.PageType.InstanceSelect || instance is null || !instance.Modable)
 		{
 			ModMain.Hint("若要安装 Mod，请先选择一个可以安装 Mod 的版本！");
+			return true;
 		}
-		else if ((ModMain.FrmMain.PageCurrent == FormMain.PageType.InstanceSetup && ModMain.FrmMain.PageCurrentSub == FormMain.PageSubType.DownloadMod) || ModMain.MyMsgBox(string.Format("是否要将这{0}文件作为 Mod 安装到 {1}？", EnumerableExtensions.IsSingle<string>(FilePathList) ? "个" : "些", mcInstance.Name), "Mod 安装确认", "确定", "取消") == 1)
+		if (!inModManager && ModMain.MyMsgBox($"是否要将 {files.Length} 个 Mod 安装到 {instance.Name}？", "Mod 安装确认", "确定", "取消") != 1)
+			return true;
+
+		string folder = instance.PathIndie + "mods\\";
+		try
 		{
-			try
+			foreach (var file in files)
 			{
-				foreach (string FilePath in FilePathList)
-				{
-					string text = PathUtils.GetLastPart(FilePath).Replace(".disabled", "").Replace(".old", "");
-					if (!text.Contains("."))
-					{
-						text += ".jar";
-					}
-					text = mcInstance.PathIndie + "mods\\" + text;
-					if (Operators.CompareString(FilePath, text, TextCompare: false) != 0)
-					{
-						FileUtils.Delete(text, true);
-						FileUtils.Copy(FilePath, text);
-					}
-				}
-				if (EnumerableExtensions.IsSingle<string>(FilePathList))
-				{
-					ModMain.Hint(string.Format("已安装 {0}！", PathUtils.GetLastPart(FilePathList.First()).Replace(".disabled", "").Replace(".old", "")), ModMain.HintType.Green);
-				}
-				else
-				{
-					ModMain.Hint($"已安装 {FilePathList.Count()} 个 Mod！", ModMain.HintType.Green);
-				}
-				if (ModMain.FrmMain.PageCurrent == FormMain.PageType.InstanceSetup && ModMain.FrmMain.PageCurrentSub == FormMain.PageSubType.DownloadMod)
-				{
-					ModLoader.LoaderFolderRun(LocalResourceLoaders.LocalResourceLoader, mcInstance.PathIndie + "mods\\", ModLoader.LoaderFolderRunType.ForceRun);
-				}
+				ModFileTransfer.CopyIntoPlace(file.Path, Path.Combine(folder, file.Name));
 			}
-			catch (Exception ex)
-			{
-				ProjectData.SetProjectError(ex);
-				Exception ex2 = ex;
-				Logger.Error(ex2, "复制 Mod 文件失败", (LogBehavior)3, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				ProjectData.ClearProjectError();
-			}
+			ModMain.Hint(files.Length == 1 ? $"已安装 {files[0].Name}！" : $"已安装 {files.Length} 个 Mod！", ModMain.HintType.Green);
+		}
+		catch (Exception ex)
+		{
+			Logger.Error(ex, "复制 Mod 文件失败", (LogBehavior)3, "PageInstanceMod.xaml.cs");
+		}
+		finally
+		{
+			if (inModManager) ModLoader.LoaderFolderRun(LocalResourceLoaders.LocalResourceLoader, folder, ModLoader.LoaderFolderRunType.ForceRun);
 		}
 		return true;
+	}
+
+	private async void InstallPresetClick(object sender, MouseButtonEventArgs e)
+	{
+		if (!BtnManagePreset.IsEnabled) return;
+		BtnManagePreset.IsEnabled = BtnHintPreset.IsEnabled = false;
+		try
+		{
+			await ModPresetUi.InstallForCurrentInstanceAsync(PageInstanceLeft.Instance);
+		}
+		catch (Exception ex)
+		{
+			ModPresetUi.ShowError("安装 Mod 预设失败", ex);
+		}
+		finally
+		{
+			BtnManagePreset.IsEnabled = BtnHintPreset.IsEnabled = true;
+		}
 	}
 
 	private void BtnManageDownload_Click(object sender, MouseButtonEventArgs e)
@@ -795,67 +499,57 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	public void CheckChanged(MyLocalModItem sender, ModBase.RouteEventArgs e)
 	{
-		if (ModAnimation.AniControlEnabled != 0)
-		{
-			return;
-		}
-		string enabledName = sender.Entry.EnabledName;
-		if (sender.Checked)
-		{
-			if (!SelectedMods.Contains(enabledName))
-			{
-				SelectedMods.Add(enabledName);
-			}
-		}
-		else
-		{
-			SelectedMods.Remove(enabledName);
-		}
+		if (ModAnimation.AniControlEnabled != 0 || sender.Parent != PanList) return;
 		RefreshBarsForSelection(sender.Checked ? sender : null);
 	}
 
 	private void ChangeAllSelected(bool Value)
 	{
-		checked
+		ModAnimation.AniControlEnabled++;
+		try
 		{
-			ModAnimation.AniControlEnabled++;
-			SelectedMods.Clear();
-			foreach (MyLocalModItem value in ModItems.Values)
+			foreach (var row in PanList.Children.OfType<MyLocalModItem>())
 			{
-				if (value.Checked = Value && PanList.Children.Contains(value))
-				{
-					SelectedMods.Add(value.Entry.EnabledName);
-				}
+				row.Checked = Value;
 			}
-			ModAnimation.AniControlEnabled--;
-			RefreshBars();
 		}
+		finally
+		{
+			ModAnimation.AniControlEnabled--;
+		}
+		RefreshBars();
 	}
 
 	private void UnselectedAllWithAnimation()
 	{
 		int aniControlEnabled = ModAnimation.AniControlEnabled;
 		ModAnimation.AniControlEnabled = 0;
-		ChangeAllSelected(Value: false);
-		checked
+		try
 		{
-			ModAnimation.AniControlEnabled += aniControlEnabled;
+			ChangeAllSelected(Value: false);
+		}
+		finally
+		{
+			ModAnimation.AniControlEnabled = aniControlEnabled;
 		}
 	}
 
 	private void FrmMain_KeyDown(object sender, KeyEventArgs e)
 	{
-		if (ModMain.FrmMain.PageRight == this && MyWpfExtension.Computer.Keyboard.CtrlKeyDown && e.Key == Key.A)
-		{
-			ChangeAllSelected(Value: true);
-		}
+		if (ModMain.FrmMain.PageRight != this || !PanList.IsVisible ||
+		    e.Key != Key.A || Keyboard.Modifiers != ModifierKeys.Control ||
+		    e.OriginalSource is System.Windows.Controls.Primitives.TextBoxBase) return;
+		ChangeAllSelected(Value: true);
+		e.Handled = true;
 	}
 
 	private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
 	{
-		if (!SearchBox.Text.Any() && MyWpfExtension.Computer.Keyboard.CtrlKeyDown && e.Key == Key.A)
+		if (SearchBox.Text.Length == 0 && PanList.IsVisible &&
+		    Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
 		{
-			PanBack.Focus();
+			ChangeAllSelected(Value: true);
+			e.Handled = true;
 		}
 	}
 
@@ -874,109 +568,61 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 	private void ChangeFilter(MyRadioButton sender, bool raiseByMouse)
 	{
 		Filter = (FilterType)Conversions.ToInteger(sender.Tag);
-		RefreshUI();
 	}
 
 	private void BtnSelectED_Click(MyIconTextButton sender, ModBase.RouteEventArgs e)
 	{
-		EDMods(LocalResourceLoaders.LocalResourceLoader.Output.Where((LocalResourceFile m) => SelectedMods.Contains(m.EnabledName)), !sender.Equals(BtnSelectDisable));
+		EDMods(SelectedEntries, !sender.Equals(BtnSelectDisable));
 		ChangeAllSelected(Value: false);
 	}
 
 	private void EDMods(IEnumerable<LocalResourceFile> ModList, bool IsEnable)
 	{
-		bool flag = true;
-		_Closure_0024__36_002D0 obj = default;
-		foreach (LocalResourceFile item in ModList.ToList())
+		bool failed = false;
+		foreach (var item in ModList.ToArray())
 		{
-			obj = new _Closure_0024__36_002D0(obj);
-			obj._0024VB_0024Local_ModEntity = item;
-			string text = null;
-			if (obj._0024VB_0024Local_ModEntity.IsEnabled && !IsEnable)
-			{
-				text = PathUtils.RemoveExtendedPrefix(obj._0024VB_0024Local_ModEntity.File.FullName) + (FileUtils.Exists(obj._0024VB_0024Local_ModEntity.File.FullName + ".old") ? ".old" : ".disabled");
-			}
-			else
-			{
-				if (obj._0024VB_0024Local_ModEntity.IsEnabled || !IsEnable)
-				{
-					continue;
-				}
-				text = obj._0024VB_0024Local_ModEntity.EnabledFullName;
-			}
+			if (item.IsEnabled == IsEnable) continue;
+			string source = item.File.FullName;
+			string destination = IsEnable ? item.EnabledFullName : PathUtils.RemoveExtendedPrefix(source) +
+				(FileUtils.Exists(source + ".old") ? ".old" : ".disabled");
 			try
 			{
-				if (!FileUtils.Exists(text))
+				if (FileUtils.Exists(destination))
 				{
-					goto IL_0189;
-				}
-				if (FileUtils.Exists(obj._0024VB_0024Local_ModEntity.File.FullName))
-				{
-					if (Operators.CompareString(CryptographyUtils.ComputeFileHash(obj._0024VB_0024Local_ModEntity.File.FullName, (CryptographyUtils.HashMethod)0), CryptographyUtils.ComputeFileHash(text, (CryptographyUtils.HashMethod)0), TextCompare: false) == 0)
+					if (!FileUtils.Exists(source))
 					{
-						goto IL_0189;
+						failed = true;
+						continue;
 					}
-					ModMain.MyMsgBox(string.Format("目前同时存在启用和禁用的两个 Mod 文件：{0} - {1}{2} - {3}{4}{5}注意，这两个文件的内容并不相同。{6}在手动删除或重命名其中一个文件后，才能继续操作。", "\r\n", PathUtils.GetLastPart(text), "\r\n", obj._0024VB_0024Local_ModEntity.File.Name, "\r\n", "\r\n", "\r\n"), "存在文件冲突");
+					if (CryptographyUtils.ComputeFileHash(source, (CryptographyUtils.HashMethod)0) !=
+					    CryptographyUtils.ComputeFileHash(destination, (CryptographyUtils.HashMethod)0))
+					{
+						ModMain.MyMsgBox($"目前同时存在启用和禁用的两个 Mod 文件：\r\n - {PathUtils.GetLastPart(destination)}\r\n - {item.File.Name}\r\n\r\n" +
+							"注意，这两个文件的内容并不相同。\r\n在手动删除或重命名其中一个文件后，才能继续操作。", "存在文件冲突");
+						continue;
+					}
 				}
-				else
-				{
-					Logger.Warn("Mod 的状态已被切换", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				}
-				goto end_IL_00ab;
-				IL_0189:
-				FileUtils.Move(obj._0024VB_0024Local_ModEntity.File.FullName, text);
-				goto IL_022f;
-				end_IL_00ab:;
+				FileUtils.Move(source, destination);
 			}
-			catch (FileNotFoundException ex)
+			catch (Exception ex)
 			{
-				ProjectData.SetProjectError(ex);
-				FileNotFoundException ex2 = ex;
-				Logger.Error((Exception)ex2, string.Format("未找到需要重命名的 Mod（{0}）", obj._0024VB_0024Local_ModEntity.File.FullName ?? "null"), (LogBehavior)4, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				ReloadModList(ForceReload: true);
-				ProjectData.ClearProjectError();
-				return;
+				Logger.Warn(ex, $"重命名 Mod 失败（{source}）", (LogBehavior)1, "PageInstanceMod.xaml.cs");
+				failed = true;
+				continue;
 			}
-			catch (Exception ex3)
+
+			var renamed = new LocalResourceFile(destination);
+			renamed.FromJson(item.ToJson());
+			var mods = LocalResourceLoaders.LocalResourceLoader.Output;
+			int index = mods.IndexOf(item);
+			if (index >= 0)
 			{
-				ProjectData.SetProjectError(ex3);
-				Exception ex4 = ex3;
-				Logger.Warn(ex4, string.Format("重命名 Mod 失败（{0}）", obj._0024VB_0024Local_ModEntity.File.FullName ?? "null"), (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				flag = false;
-				ProjectData.ClearProjectError();
-				goto IL_022f;
-			}
-			continue;
-			IL_022f:
-			LocalResourceFile localResourceFile = new LocalResourceFile(text);
-			localResourceFile.FromJson(obj._0024VB_0024Local_ModEntity.ToJson());
-			if (LocalResourceLoaders.LocalResourceLoader.Output.Contains(obj._0024VB_0024Local_ModEntity))
-			{
-				int index = LocalResourceLoaders.LocalResourceLoader.Output.IndexOf(obj._0024VB_0024Local_ModEntity);
-				LocalResourceLoaders.LocalResourceLoader.Output.RemoveAt(index);
-				LocalResourceLoaders.LocalResourceLoader.Output.Insert(index, localResourceFile);
-			}
-			if (SearchResult != null && SearchResult.Contains(obj._0024VB_0024Local_ModEntity))
-			{
-				int index2 = SearchResult.IndexOf(obj._0024VB_0024Local_ModEntity);
-				SearchResult.Remove(obj._0024VB_0024Local_ModEntity);
-				SearchResult.Insert(index2, localResourceFile);
-			}
-			MyLocalModItem myLocalModItem = McModListItem(localResourceFile);
-			ModItems[obj._0024VB_0024Local_ModEntity.EnabledName] = myLocalModItem;
-			int num = PanList.Children.IndexOf(PanList.Children.OfType<MyLocalModItem>().FirstOrDefault(obj._Lambda_0024__0));
-			if (num != -1)
-			{
-				PanList.Children.RemoveAt(num);
-				PanList.Children.Insert(num, myLocalModItem);
-				myLocalModItem.UpdateLayout();
+				mods[index] = renamed;
+				ModItems[item.EnabledName] = McModListItem(renamed);
 			}
 		}
-		if (flag)
-		{
-			RefreshBars();
-		}
-		else
+		SearchRun();
+		if (failed)
 		{
 			ModMain.Hint("由于文件被占用，Mod 的状态切换失败，请尝试关闭正在运行的游戏后再试！", ModMain.HintType.Red);
 			ReloadModList(ForceReload: true);
@@ -986,7 +632,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	private void BtnSelectUpdate_Click()
 	{
-		List<LocalResourceFile> list = LocalResourceLoaders.LocalResourceLoader.Output.Where((LocalResourceFile m) => SelectedMods.Contains(m.EnabledName) && m.HasUpdate).ToList();
+		var list = SelectedEntries.Where(mod => mod.HasUpdate).ToList();
 		if (list.Any())
 		{
 			UpdateMods(list);
@@ -996,93 +642,109 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	public void UpdateMods(IEnumerable<LocalResourceFile> ModList)
 	{
-		//IL_02de: Unknown result type (might be due to invalid IL or missing references)
-		_Closure_0024__39_002D0 obj = default(_Closure_0024__39_002D0);
-		obj = new _Closure_0024__39_002D0(obj);
-		obj._0024VB_0024Local_ModList = ModList;
-		if (!Settings.Get<bool>("HintUpdateMod") || obj._0024VB_0024Local_ModList.Count() >= 15)
+		var instance = PageInstanceLeft.Instance;
+		if (instance is null) return;
+		var updates = ModList.Select(mod => (Mod: mod, Version: mod.UpdateFile))
+			.Where(item => ModFileTransfer.CanDownload(item.Version)).ToList();
+		if (updates.Count == 0)
 		{
-			if (ModMain.MyMsgBox(string.Format("新版本 Mod 可能不兼容旧存档或者其他 Mod，这可能导致游戏崩溃，甚至永久损坏存档！{0}如果你在游玩整合包，请千万不要自行更新 Mod！{1}{2}在更新前，请先备份存档，并检查 Mod 的更新日志。{3}如果更新后出现问题，你也可以在回收站找回更新前的 Mod。", "\r\n", "\r\n", "\r\n", "\r\n"), "Mod 更新警告", "我已了解风险，继续更新", "取消", "", IsWarn: true) != 1)
-			{
-				return;
-			}
+			ModMain.Hint("没有可下载的 Mod 更新。");
+			return;
+		}
+		if (!Settings.Get<bool>("HintUpdateMod") || updates.Count >= 15)
+		{
+			if (ModMain.MyMsgBox("新版本 Mod 可能不兼容旧存档或者其他 Mod，这可能导致游戏崩溃，甚至永久损坏存档！\r\n" +
+				"如果你在游玩整合包，请千万不要自行更新 Mod！\r\n\r\n在更新前，请先备份存档，并检查 Mod 的更新日志。",
+				"Mod 更新警告", "我已了解风险，继续更新", "取消", "", IsWarn: true) != 1) return;
 			Settings.Set("HintUpdateMod", true);
 		}
-		checked
+
+		string folder = instance.PathIndie + "mods\\";
+		try
 		{
+			var downloads = new List<ModNet.NetFile>();
+			var replacements = new List<(string Cache, string Original, string Destination)>();
+			var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			foreach (var (mod, version) in updates)
+			{
+				string name = ModFileTransfer.UpdateName(mod, version.FileName);
+				string destination = Path.Combine(mod.File.DirectoryName, name);
+				if (!targets.Add(destination)) throw new IOException($"多个 Mod 的更新文件重名：{name}");
+				ModFileTransfer.CheckUpdate(mod.File.FullName, destination);
+				string cache = Path.Combine(ModBase.PathTemp, "mods", Guid.NewGuid().ToString("N") + ".tmp");
+				downloads.Add(version.ToNetFile(cache, ResourceVersion.DownloadReason.Update, instance.Version.VanillaName, instance.Version.ModLoaders));
+				replacements.Add((cache, mod.File.FullName, destination));
+			}
+
+			var steps = new List<ModLoader.LoaderBase>
+			{
+				new ModNet.LoaderDownload("下载新版 Mod 文件", downloads) { ProgressWeight = downloads.Count * 1.5 },
+				new ModLoader.LoaderTask<int, int>("替换旧版 Mod 文件", task =>
+				{
+					// 下载器校验通过后，再检查整批文件是否仍在，避免缺少缓存时先删除旧版。
+					foreach (var file in replacements)
+					{
+						if (!FileUtils.Exists(file.Cache)) throw new IOException($"找不到已下载的文件：{Path.GetFileName(file.Destination)}");
+						ModFileTransfer.CheckUpdate(file.Original, file.Destination);
+					}
+					foreach (var file in replacements)
+					{
+						if (task.IsCanceled) return;
+						ModFileTransfer.CopyIntoPlace(file.Cache, file.Destination, file.Original);
+					}
+				})
+			};
+			var loader = new ModLoader.LoaderCombo<IEnumerable<LocalResourceFile>>("Mod 更新：" + instance.Name, steps);
+			loader.OnStateChangedUi += (sender, state, _) =>
+			{
+				if (state is not (ModBase.LoadState.Finished or ModBase.LoadState.Failed or ModBase.LoadState.Canceled)) return;
+				UpdatingInstanceModFolders.TryRemove(folder, out var ignored);
+				ModBase.RunInNewThread(() =>
+				{
+					foreach (var file in replacements)
+					{
+						try { FileUtils.Delete(file.Cache, false); }
+						catch (Exception ex) { Logger.Warn(ex, "清理 Mod 更新缓存失败", (LogBehavior)1, "PageInstanceMod.xaml.cs"); }
+					}
+				}, "Clean Mod Update Cache", ThreadPriority.BelowNormal);
+
+				switch (state)
+				{
+					case ModBase.LoadState.Finished:
+						ModMain.Hint(replacements.Count == 1 ? $"已成功更新 {Path.GetFileName(replacements[0].Destination)}！" :
+							$"已成功更新 {replacements.Count} 个 Mod！", ModMain.HintType.Green);
+						break;
+					case ModBase.LoadState.Failed:
+						ModMain.Hint("Mod 更新失败：" + ExceptionExtensions.GetDisplay(sender.Error, false), ModMain.HintType.Red);
+						break;
+					case ModBase.LoadState.Canceled:
+						ModMain.Hint("Mod 更新已中止！");
+						break;
+				}
+			};
+			if (!UpdatingInstanceModFolders.TryAdd(folder, 0))
+			{
+				ModMain.Hint("该版本的 Mod 正在更新，请稍后再试。");
+				return;
+			}
 			try
 			{
-				_Closure_0024__39_002D1 arg = default;
-				_Closure_0024__39_002D1 CS_0024_003C_003E8__locals18 = default(_Closure_0024__39_002D1);
-				CS_0024_003C_003E8__locals18 = new _Closure_0024__39_002D1(arg);
-				CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2 = obj;
-				CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList = CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList.ToList();
-				List<ModNet.NetFile> list = new List<ModNet.NetFile>();
-				CS_0024_003C_003E8__locals18._0024VB_0024Local_FileCopyList = new Dictionary<string, string>();
-				foreach (LocalResourceFile item in CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList)
-				{
-					ResourceVersion updateFile = item.UpdateFile;
-					if (updateFile.DownloadAvailable)
-					{
-						string text = item.ProjectVersion.FileName.Replace(".jar", "").Replace(".old", "").Replace(".disabled", "");
-						string text2 = item.UpdateFile.FileName.Replace(".jar", "").Replace(".old", "").Replace(".disabled", "");
-						List<string> list2 = text.Split('-').ToList();
-						List<string> list3 = text2.Split('-').ToList();
-						bool flag = false;
-						while (list2.Any() && list3.Any() && Operators.CompareString(list2.First(), list3.First(), TextCompare: false) == 0)
-						{
-							list2.RemoveAt(0);
-							list3.RemoveAt(0);
-							flag = true;
-						}
-						while (list2.Any() && list3.Any() && Operators.CompareString(list2.Last(), list3.Last(), TextCompare: false) == 0)
-						{
-							list2.RemoveAt(list2.Count - 1);
-							list3.RemoveAt(list3.Count - 1);
-							flag = true;
-						}
-						if (flag && list2.Any() && list3.Any())
-						{
-							text = EnumerableExtensions.Join((IEnumerable)list2, "-");
-							text2 = EnumerableExtensions.Join((IEnumerable)list3, "-");
-						}
-						string text3 = ModBase.PathTemp + "mods\\" + item.File.Name.Replace(text, text2);
-						string value = Path.Combine(PathUtils.RemoveLastPart(item.File.FullName), item.File.Name.Replace(text, text2));
-						list.Add(updateFile.ToNetFile(text3, ResourceVersion.DownloadReason.Update, PageInstanceLeft.Instance.Version.VanillaName, PageInstanceLeft.Instance.Version.ModLoaders));
-						CS_0024_003C_003E8__locals18._0024VB_0024Local_FileCopyList[text3] = value;
-					}
-				}
-				List<ModLoader.LoaderBase> list4 = new List<ModLoader.LoaderBase>();
-				CS_0024_003C_003E8__locals18._0024VB_0024Local_FinishedFileNames = new List<string>();
-				list4.Add(new ModNet.LoaderDownload("下载新版 Mod 文件", list)
-				{
-					ProgressWeight = (double)CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList.Count() * 1.5
-				});
-				list4.Add(new ModLoader.LoaderTask<int, int>("替换旧版 Mod 文件", (ModLoader.LoaderTask<int, int> a0) =>
-				{
-					CS_0024_003C_003E8__locals18._Lambda_0024__0();
-				}));
-				CS_0024_003C_003E8__locals18._0024VB_0024Local_Loader = new ModLoader.LoaderCombo<IEnumerable<LocalResourceFile>>("Mod 更新：" + PageInstanceLeft.Instance.Name, list4);
-				CS_0024_003C_003E8__locals18._0024VB_0024Local_PathMods = PageInstanceLeft.Instance.PathIndie + "mods\\";
-				CS_0024_003C_003E8__locals18._0024VB_0024Local_Loader.OnStateChanged = (ModLoader.LoaderBase a0) =>
-				{
-					CS_0024_003C_003E8__locals18._Lambda_0024__1();
-				};
-				Logger.Info(string.Format("开始更新 {0} 个 Mod：{1}", CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList.Count(), EnumerableExtensions.Join((IEnumerable)CS_0024_003C_003E8__locals18._0024VB_0024NonLocal__0024VB_0024Closure_2._0024VB_0024Local_ModList.Select((LocalResourceFile m) => m.File.Name), "，")), (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				UpdatingInstanceModFolders.Add(CS_0024_003C_003E8__locals18._0024VB_0024Local_PathMods);
-				CS_0024_003C_003E8__locals18._0024VB_0024Local_Loader.Start();
-				ModLoader.LoaderTaskbarAdd(CS_0024_003C_003E8__locals18._0024VB_0024Local_Loader);
-				ModMain.FrmMain.BtnExtraDownload.ShowRefresh();
-				ModMain.FrmMain.BtnExtraDownload.Ribble();
-				ReloadModList(ForceReload: true);
+				loader.Start();
 			}
-			catch (Exception ex)
+			catch
 			{
-				ProjectData.SetProjectError(ex);
-				Exception ex2 = ex;
-				Logger.Warn(ex2, "初始化 Mod 更新失败", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-				ProjectData.ClearProjectError();
+				UpdatingInstanceModFolders.TryRemove(folder, out _);
+				throw;
 			}
+			ModLoader.LoaderTaskbarAdd(loader);
+			ModMain.FrmMain.BtnExtraDownload.ShowRefresh();
+			ModMain.FrmMain.BtnExtraDownload.Ribble();
+			ReloadModList(ForceReload: true);
+		}
+		catch (Exception ex)
+		{
+			Logger.Warn(ex, "初始化 Mod 更新失败", (LogBehavior)1, "PageInstanceMod.xaml.cs");
+			ModMain.Hint("无法开始更新：" + ex.Message, ModMain.HintType.Red);
 		}
 	}
 
@@ -1092,8 +754,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		if (_addingToPreset || current == null)
 			return;
 
-		var names = new HashSet<string>(SelectedMods, StringComparer.OrdinalIgnoreCase);
-		var selected = current.Where(mod => names.Contains(mod.EnabledName)).ToArray();
+		var selected = SelectedEntries.ToArray();
 		if (selected.Length == 0)
 			return;
 
@@ -1129,7 +790,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 
 	private void BtnSelectDelete_Click()
 	{
-		DeleteMods(LocalResourceLoaders.LocalResourceLoader.Output.Where((LocalResourceFile m) => SelectedMods.Contains(m.EnabledName)));
+		DeleteMods(SelectedEntries);
 		ChangeAllSelected(Value: false);
 	}
 
@@ -1137,84 +798,50 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 	{
 		try
 		{
-			bool flag = true;
-			bool shiftKeyDown = MyWpfExtension.Computer.Keyboard.ShiftKeyDown;
-			List<LocalResourceFile> list = (from m in ModsToDelete.SelectMany((LocalResourceFile Target) => Target.IsEnabled ? new string[2]
-				{
-					Target.File.FullName,
-					Target.File.FullName + (FileUtils.Exists(Target.File.FullName + ".old") ? ".old" : ".disabled")
-				} : new string[2]
-				{
-					Target.File.FullName,
-					Target.EnabledFullName
-				}).Distinct()
-				where FileUtils.Exists(m)
-				select new LocalResourceFile(m)).ToList();
-			using (List<LocalResourceFile>.Enumerator enumerator = list.GetEnumerator())
+			var targets = ModsToDelete.ToArray();
+			if (targets.Length == 0) return;
+
+			bool recycle = !MyWpfExtension.Computer.Keyboard.ShiftKeyDown;
+			bool failed = false;
+			bool hasOtherCopy = false;
+			foreach (var mod in targets)
 			{
-				_Closure_0024__41_002D0 obj = default;
-				while (enumerator.MoveNext())
+				try
 				{
-					obj = new _Closure_0024__41_002D0(obj);
-					obj._0024VB_0024Local_ModEntity = enumerator.Current;
-					try
-					{
-						FileUtils.Delete(obj._0024VB_0024Local_ModEntity.File.FullName, !shiftKeyDown);
-					}
-					catch (OperationCanceledException ex)
-					{
-						ProjectData.SetProjectError(ex);
-						OperationCanceledException ex2 = ex;
-						Logger.Warn((Exception)ex2, "删除 Mod 被主动取消", (LogBehavior)1, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-						ReloadModList(ForceReload: true);
-						ProjectData.ClearProjectError();
-						return;
-					}
-					catch (Exception ex3)
-					{
-						ProjectData.SetProjectError(ex3);
-						Exception ex4 = ex3;
-						Logger.Error(ex4, $"删除 Mod 失败（{obj._0024VB_0024Local_ModEntity.File.FullName}）", (LogBehavior)3, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Pages\\PageInstance\\PageInstanceMod.xaml.vb");
-						flag = false;
-						ProjectData.ClearProjectError();
-					}
-					SelectedMods.Remove(obj._0024VB_0024Local_ModEntity.EnabledName);
-					LocalResourceLoaders.LocalResourceLoader.Output.Remove(obj._0024VB_0024Local_ModEntity);
-					SearchResult?.Remove(obj._0024VB_0024Local_ModEntity);
-					EnumerableExtensions.Remove<string, MyLocalModItem>(ModItems, obj._0024VB_0024Local_ModEntity.EnabledName);
-					int num = PanList.Children.IndexOf(PanList.Children.OfType<MyLocalModItem>().FirstOrDefault(obj._Lambda_0024__3));
-					if (num >= 0)
-					{
-						PanList.Children.RemoveAt(num);
-					}
+					// The loader shows one row even if a disabled copy also exists.
+					if (FileUtils.Delete(mod.File.FullName, recycle) == null)
+						failed = true;
 				}
+				catch (OperationCanceledException)
+				{
+					throw;
+				}
+				catch (Exception ex)
+				{
+					Logger.Error(ex, $"删除 Mod 失败（{mod.File.FullName}）", (LogBehavior)3, "PageInstanceMod.xaml.cs");
+					failed = true;
+					continue;
+				}
+
+				LocalResourceLoaders.LocalResourceLoader.Output.Remove(mod);
+				ModItems.TryRemove(mod.EnabledName, out _);
+				hasOtherCopy |= FileUtils.Exists(mod.EnabledFullName) || FileUtils.Exists(mod.EnabledFullName + ".old") ||
+				                FileUtils.Exists(mod.EnabledFullName + ".disabled");
 			}
-			RefreshBars();
-			if (!flag)
+
+			SearchRun();
+			if (hasOtherCopy || failed || LocalResourceLoaders.LocalResourceLoader.Output.Count == 0)
 			{
-				ModMain.Hint("由于文件被占用，Mod 删除失败，请尝试关闭正在运行的游戏后再试！", ModMain.HintType.Red);
 				ReloadModList(ForceReload: true);
 			}
-			else if (PanList.Children.Count == 0)
+			if (failed)
 			{
-				ReloadModList(ForceReload: true);
-			}
-			else
-			{
-				RefreshBars();
-			}
-			if (!flag)
-			{
+				ModMain.Hint("部分 Mod 删除失败，请确认文件是否存在或被占用。", ModMain.HintType.Red);
 				return;
 			}
-			if (EnumerableExtensions.IsSingle<LocalResourceFile>((IEnumerable<LocalResourceFile>)list))
-			{
-				ModMain.Hint($"已删除 {list.Single().File.Name}！", ModMain.HintType.Green);
-			}
-			else
-			{
-				ModMain.Hint($"已删除 {list.Count} 个文件！", ModMain.HintType.Green);
-			}
+
+			ModMain.Hint(targets.Length == 1 ? $"已删除 {targets[0].File.Name}！" : $"已删除 {targets.Length} 个文件！",
+				ModMain.HintType.Green);
 		}
 		catch (OperationCanceledException ex5)
 		{
@@ -1341,7 +968,7 @@ public partial class PageInstanceMod : MyPageRight, IRefreshable, IComponentConn
 		if (IsSearching)
 		{
 			List<ModBase.SearchEntry<LocalResourceFile>> list = new List<ModBase.SearchEntry<LocalResourceFile>>();
-			foreach (LocalResourceFile item in LocalResourceLoaders.LocalResourceLoader.Output)
+			foreach (LocalResourceFile item in LocalResourceLoaders.LocalResourceLoader.Output ?? Enumerable.Empty<LocalResourceFile>())
 			{
 				List<ModBase.SearchSource> list2 = new List<ModBase.SearchSource>();
 				list2.Add(new ModBase.SearchSource(item.Display));

@@ -31,7 +31,7 @@
         <local:MySearchBox x:Name="SearchMods" Margin="0,0,0,15" HintText="搜索预设内的 Mod 名称 / 来源" TextChanged="SearchModsChanged" />
         <local:MyCard Margin="0,0,0,15">
           <WrapPanel Margin="15,15,0,5">
-            <local:MyButton x:Name="BtnInstall" Width="110" Height="35" Text="安装到版本" Margin="0,0,15,10" ColorType="Highlight"
+            <local:MyButton x:Name="BtnInstall" Width="110" Height="35" Text="安装全部" Margin="0,0,15,10" ColorType="Highlight"
                             Click="InstallClick" IsEnabled="False" ToolTip="安装匹配游戏版本和加载器的最新 Release" />
             <local:MyButton Text="查找 Mod" Width="110" Height="35" Margin="0,0,15,10" Click="FindModClick" />
             <local:MyButton x:Name="BtnSelectAll" Text="全选" Width="110" Height="35" Margin="0,0,15,10" Click="SelectAllClick" />
@@ -64,6 +64,8 @@
       <TextBlock x:Name="LabSelect" HorizontalAlignment="Center" VerticalAlignment="Top"
                  Margin="9" Foreground="{DynamicResource ColorBrush2}" />
       <StackPanel Orientation="Horizontal" Margin="5,28,5,5">
+        <local:MyIconTextButton x:Name="BtnInstallSelected" Text="安装所选" Click="InstallSelectedClick"
+                                Logo="M9,1 H11 V11 L15,7 L16.5,8.5 L10,15 L3.5,8.5 L5,7 L9,11 Z M1,13 H3 V17 H17 V13 H19 V19 H1 Z" />
         <local:MyIconTextButton Text="移除" LogoScale="0.96" Logo="M520.192 0C408.43 0 317.44 82.87 313.563 186.734H52.736c-29.038 0-52.663 21.943-52.663 49.079s23.625 49.152 52.663 49.152h58.075v550.473c0 103.35 75.118 187.757 167.717 187.757h472.43c92.599 0 167.716-83.894 167.716-187.757V285.477h52.59c29.038 0 52.59-21.943 52.663-49.08-0.073-27.135-23.625-49.151-52.663-49.151H726.235C723.237 83.017 631.955 0 520.192 0zM404.846 177.957c3.803-50.03 50.176-89.015 107.447-89.015 57.197 0 103.57 38.985 106.788 89.015H404.92zM284.379 933.669c-33.353 0-69.997-39.351-69.997-95.525v-549.01H833.39v549.522c0 56.247-36.645 95.525-69.998 95.525H284.379v-0.512z M357.23 800.695a48.274 48.274 0 0 0 47.616-49.006V471.7a48.274 48.274 0 0 0-47.543-49.08 48.274 48.274 0 0 0-47.69 49.006V751.69c0 27.282 20.846 49.006 47.617 49.006z m166.62 0a48.274 48.274 0 0 0 47.688-49.006V471.7a48.274 48.274 0 0 0-47.689-49.08 48.274 48.274 0 0 0-47.543 49.006V751.69c0 27.282 21.431 49.006 47.543 49.006z m142.92 0a48.274 48.274 0 0 0 47.543-49.006V471.7a48.274 48.274 0 0 0-47.543-49.08 48.274 48.274 0 0 0-47.616 49.006V751.69c0 27.282 20.773 49.006 47.543 49.006z" Click="RemoveClick" />
         <local:MyIconTextButton Text="取消选择" LogoScale="0.8" Logo="M867.648 951.296 512 595.648l-355.648 355.648c-11.52 11.52-30.272 11.52-41.856 0L72.64 909.44c-11.52-11.52-11.52-30.272 0-41.856L428.352 512 72.64 156.352c-11.52-11.52-11.52-30.272 0-41.856l41.856-41.856c11.52-11.52 30.272-11.52 41.856 0L512 428.288l355.648-355.648c11.52-11.52 30.272-11.52 41.856 0l41.856 41.856c11.52 11.52 11.52 30.272 0 41.856L595.648 512l355.648 355.648c11.52 11.52 11.52 30.272 0 41.856l-41.856 41.856C897.984 962.88 879.168 962.88 867.648 951.296L867.648 951.296z" Click="CancelSelectionClick" />
       </StackPanel>

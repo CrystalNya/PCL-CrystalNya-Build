@@ -1262,6 +1262,24 @@ public partial class FormMain : Window, IComponentConnector
 			}
 			return;
 		}
+		if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+		{
+			MySearchBox search = PageRight switch
+			{
+				PageInstanceMod mods => mods.SearchBox,
+				PageSetupModPresets presets => presets.SearchMods,
+				PageSetupAccounts accounts => accounts.SearchAccounts,
+				_ => null
+			};
+			if (search is { IsVisible: true, IsEnabled: true })
+			{
+				search.BringIntoView();
+				search.TextBox.Focus();
+				search.TextBox.SelectAll();
+				e.Handled = true;
+			}
+			return;
+		}
 		if (e.Key == Key.Escape)
 		{
 			if (PageCurrent != PageType.Launch || ModMain.FrmLaunchLeft == null || !ModMain.FrmLaunchLeft.TryCancelByEsc())
@@ -1289,14 +1307,10 @@ public partial class FormMain : Window, IComponentConnector
 		}
 		else if (e.Key == Key.F5)
 		{
-			if (PageLeft is IRefreshable)
-			{
-				((IRefreshable)PageLeft).Refresh();
-			}
-			if (PageRight is IRefreshable)
-			{
-				((IRefreshable)PageRight).Refresh();
-			}
+			// 部分侧栏也会转发刷新请求给右页，每次只分派一次。
+			var refreshable = PageRight as IRefreshable ?? PageLeft as IRefreshable;
+			refreshable?.Refresh();
+			e.Handled = refreshable != null;
 		}
 		else if (e.Key == Key.W && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
 		{

@@ -169,7 +169,7 @@ public partial class MyMsgSelect : Grid, IComponentConnector
 		{
 			// 内嵌列表的条目是 Clickable 的 MyListItem，点击只会触发 Click，不会触发 Check
 			listItem.MinHeight = 24.0;
-			listItem.Click += (object a0, MouseButtonEventArgs a1) =>
+			void SelectItem()
 			{
 				if (!MyConverter.IsExited)
 				{
@@ -178,6 +178,13 @@ public partial class MyMsgSelect : Grid, IComponentConnector
 					MyConverter.Result = index;
 					Close();
 				}
+			}
+			listItem.Click += (_, _) => SelectItem();
+			listItem.KeyDown += (_, e) =>
+			{
+				if (!listItem.IsKeyboardFocused || e.Key is not (Key.Return or Key.Space)) return;
+				e.Handled = true;
+				if (!e.IsRepeat) SelectItem();
 			};
 		}
 		else if (element is MyRadioBox radioBox)

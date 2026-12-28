@@ -16,7 +16,7 @@ using CrystalNyaCore.Wpf;
 
 namespace PCL;
 
-public partial class PageSetupAccounts : MyPageRight
+public partial class PageSetupAccounts : MyPageRight, IRefreshable
 {
 	private const string SelectionBarAnimation = "Account Selection";
 
@@ -209,6 +209,7 @@ public partial class PageSetupAccounts : MyPageRight
 	{
 		if (Rows == null || SearchAccounts == null || BtnCancel == null) return;
 		string query = SearchAccounts.Text?.Trim() ?? "";
+		string idQuery = Guid.TryParse(query, out var uuid) ? uuid.ToString("N") : query;
 		_changingSelection = true;
 		try
 		{
@@ -216,7 +217,7 @@ public partial class PageSetupAccounts : MyPageRight
 			foreach (var row in _rows)
 			{
 				if (row.Session.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
-				    row.Session.Id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+					row.Session.Id.IndexOf(idQuery, StringComparison.OrdinalIgnoreCase) >= 0 ||
 				    ProviderName(row.Session.Provider).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
 					Rows.Children.Add(row.View);
 				else
@@ -487,7 +488,8 @@ public partial class PageSetupAccounts : MyPageRight
 
 	private void AccountPreviewKeyDown(object sender, KeyEventArgs e)
 	{
-		if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.Control && e.OriginalSource is not TextBoxBase)
+		if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.Control &&
+			(e.OriginalSource is not TextBoxBase || SearchAccounts.Text.Length == 0))
 		{
 			ChangeSelection(true);
 			e.Handled = true;
@@ -506,6 +508,8 @@ public partial class PageSetupAccounts : MyPageRight
 	private void CancelSelectionClick(object sender, ModBase.RouteEventArgs e) => ChangeSelection(false);
 
 	private void RefreshClick(object sender, MouseButtonEventArgs e) => Refresh(retryLegacy: true);
+
+	void IRefreshable.Refresh() => Refresh(retryLegacy: true);
 
 	private async void ImportClick(object sender, MouseButtonEventArgs e)
 	{

@@ -94,7 +94,7 @@ public partial class PageOtherLeft : MyPageLeft, IComponentConnector
 
 	public object PageGet(FormMain.PageSubType ID = (FormMain.PageSubType)(-1))
 	{
-		if (ID == (FormMain.PageSubType)(-1))
+		if (ID == (FormMain.PageSubType)(-1) || ID == FormMain.PageSubType.Default)
 		{
 			ID = PageID;
 		}

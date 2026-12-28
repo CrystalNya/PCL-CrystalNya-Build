@@ -44,6 +44,7 @@ public partial class MySearchBox : MyCard, IComponentConnector
 	public MySearchBox()
 	{
 		Loaded += MySearchBox_Loaded;
+		KeyDown += MySearchBox_KeyDown;
 		KeyUp += MySearchBox_KeyUp;
 		InitializeComponent();
 		WireEvents();
@@ -73,6 +74,15 @@ public partial class MySearchBox : MyCard, IComponentConnector
 	{
 		TextBox.Text = "";
 		TextBox.Focus();
+	}
+
+	private void MySearchBox_KeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.Key == Key.Escape && TextBox.Text.Length > 0)
+		{
+			TextBox.Clear();
+			e.Handled = true;
+		}
 	}
 
 	private void MySearchBox_KeyUp(object sender, KeyEventArgs e)

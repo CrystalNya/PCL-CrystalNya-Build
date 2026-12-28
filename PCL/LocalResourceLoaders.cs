@@ -542,7 +542,7 @@ public static class LocalResourceLoaders
 					ModMain.FrmInstanceMod.Load.ShowProgress = false;
 				}
 			});
-			if (PageInstanceMod.UpdatingInstanceModFolders.Contains(Loader.Input))
+			if (PageInstanceMod.UpdatingInstanceModFolders.ContainsKey(Loader.Input))
 			{
 				Logger.Info($"等待 Mod 更新完成后才能继续加载 Mod 列表：{Loader.Input}", (LogBehavior)0, "E:\\Projects\\PCL\\本体代码\\Plain Craft Launcher 2\\Modules\\Resource\\LocalResourceLoaders.vb");
 				try
@@ -554,7 +554,7 @@ public static class LocalResourceLoaders
 							ModMain.FrmInstanceMod.Load.Text = "正在更新 Mod";
 						}
 					});
-					while (PageInstanceMod.UpdatingInstanceModFolders.Contains(Loader.Input))
+					while (PageInstanceMod.UpdatingInstanceModFolders.ContainsKey(Loader.Input))
 					{
 						if (Loader.IsCanceled)
 						{

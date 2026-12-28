@@ -38,7 +38,15 @@ public class LocalResourceFile
 
 	public bool IsEnabled => new string[3] { ".jar", ".zip", ".litemod" }.Contains(StringExtensions.Lower(File.Extension));
 
-	public string EnabledName => File.Name.Replace(".disabled", "").Replace(".old", "");
+	public string EnabledName => GetEnabledName(File.Name);
+
+	internal static string GetEnabledName(string fileName)
+	{
+		string extension = Path.GetExtension(fileName);
+		return string.Equals(extension, ".disabled", StringComparison.OrdinalIgnoreCase) ||
+		       string.Equals(extension, ".old", StringComparison.OrdinalIgnoreCase)
+			? Path.GetFileNameWithoutExtension(fileName) : fileName;
+	}
 
 	public string EnabledFullName => $"{File.DirectoryName}\\{EnabledName}";
 
@@ -133,17 +141,9 @@ public class LocalResourceFile
 		}
 	}
 
-	public bool HasUpdate
-	{
-		get
-		{
-			if (!Settings.Get<bool>("UiHiddenFunctionModUpdate") && !Settings.Get<bool>("VersionAdvanceDisableModUpdate", PageInstanceLeft.Instance))
-			{
-				return UpdateFile != null;
-			}
-			return false;
-		}
-	}
+	public bool HasUpdate => ModFileTransfer.CanDownload(UpdateFile) && PageInstanceLeft.Instance is { } instance
+		&& !Settings.Get<bool>("UiHiddenFunctionModUpdate")
+		&& !Settings.Get<bool>("VersionAdvanceDisableModUpdate", instance);
 
 	public uint CurseForgeHash
 	{
@@ -311,6 +311,8 @@ public class LocalResourceFile
 	{
 		return File.FullName;
 	}
+
+	public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(File.FullName);
 
 	public override bool Equals(object obj)
 	{

@@ -49,20 +49,39 @@ internal static class ModPresetResolver
 			.OrderByDescending(version => ((DateTime)version["date_published"]).ToUniversalTime()))
 		{
 			JObject[] files = version["files"]?.OfType<JObject>().ToArray() ?? Array.Empty<JObject>();
-			JObject primaryFile = files.FirstOrDefault(file => file.Value<bool?>("primary") == true) ?? files.FirstOrDefault();
-			if (primaryFile == null
-				|| !IsModFileName(primaryFile.Value<string>("filename"))
-				|| !IsDownloadUrl(primaryFile.Value<string>("url"))
-				|| primaryFile.Value<long?>("size") is not (> 0 and <= int.MaxValue))
+			JObject primary = files.FirstOrDefault(file => file.Value<bool?>("primary") == true);
+			var candidates = primary == null ? files : new[] { primary };
+			JObject selected = candidates.Where(IsModrinthModFile)
+				.FirstOrDefault(file => primary != null || MatchesModFileName(file.Value<string>("filename"), loaderNames));
+			if (selected == null)
 			{
 				continue;
 			}
 
-			// ResourceVersion reads the first file. Modrinth also supports an explicitly marked primary file.
-			version["files"] = new JArray(primaryFile.DeepClone());
+			// ResourceVersion reads only the first file.
+			version["files"] = new JArray(selected.DeepClone());
 			return ResourceVersion.FromPlatformJson(version, ResourceTypes.Mod);
 		}
 		return null;
+	}
+
+	private static bool IsModrinthModFile(JObject file)
+	{
+		return IsModFileName(file.Value<string>("filename")) && IsDownloadUrl(file.Value<string>("url"))
+			&& file.Value<long?>("size") is > 0 and <= int.MaxValue
+			&& string.IsNullOrEmpty(file.Value<string>("file_type"));
+	}
+
+	private static bool MatchesModFileName(string name, string[] loaderNames)
+	{
+		// Without a primary file, a release can mix loader builds and auxiliary archives.
+		string[] parts = Path.GetFileNameWithoutExtension(name).ToLowerInvariant().Split('-', '_', '.', '+', ' ');
+		if (parts.Last() is "sources" or "source" or "src" or "javadoc" or "docs" or "dev")
+		{
+			return false;
+		}
+		return !parts.Any(part => part is "forge" or "neoforge" or "fabric" or "quilt" or "liteloader")
+			|| parts.Intersect(loaderNames).Any();
 	}
 
 	private static ResourceVersion ResolveCurseForge(string projectId, string gameVersion, string[] loaderNames)
@@ -122,7 +141,7 @@ internal static class ModPresetResolver
 		return tags.Concat(sortableTags).Intersect(loaderNames, StringComparer.OrdinalIgnoreCase).Any();
 	}
 
-	private static bool IsModFileName(string name)
+	internal static bool IsModFileName(string name)
 	{
 		if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
 			|| Regex.IsMatch(name, @"^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9¹²³]) *\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))

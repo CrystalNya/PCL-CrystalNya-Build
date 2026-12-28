@@ -9,7 +9,7 @@ public partial class PageOtherAbout : MyPageRight, IComponentConnector
 	public PageOtherAbout()
 	{
 		InitializeComponent();
-		ItemAboutPcl.Info = $"CrystalNya Build V{ModBase.VersionBaseName}";
+		ItemAboutPcl.Info = ModBase.VersionBaseName;
 		Loaded += (_, _) => PanBack.ScrollToHome();
 	}
 }

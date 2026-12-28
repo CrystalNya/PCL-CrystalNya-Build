@@ -979,6 +979,11 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 		}
 	}
 
+	private void OpenAccounts(object sender, EventArgs e)
+	{
+		ModMain.FrmMain.PageChange(FormMain.PageType.Setup, FormMain.PageSubType.SetupAccounts);
+	}
+
 	public void RefreshButtonsUI()
 	{
 		if (!BtnLaunch.IsLoaded)
@@ -1025,6 +1030,8 @@ public partial class PageLaunchLeft : MyPageLeft, IComponentConnector
 				break;
 			}
 		}
+		BtnAccounts.Visibility = PageSetupUI.HiddenForceShow || !Settings.Get<bool>("UiHiddenPageSetup")
+			? Visibility.Visible : Visibility.Collapsed;
 		ModMain.FrmLaunchLeft.BtnVersion.Visibility = ((!PageSetupUI.HiddenForceShow && Settings.Get<bool>("UiHiddenFunctionSelect")) ? Visibility.Collapsed : Visibility.Visible);
 		if (num == 3)
 		{

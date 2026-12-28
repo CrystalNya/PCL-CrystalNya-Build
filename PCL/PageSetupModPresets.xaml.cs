@@ -9,7 +9,7 @@ using PCLCS;
 
 namespace PCL;
 
-public partial class PageSetupModPresets : MyPageRight
+public partial class PageSetupModPresets : MyPageRight, IRefreshable
 {
 	private IReadOnlyList<ModPreset> _presets = Array.Empty<ModPreset>();
 	private bool _reloading;
@@ -38,7 +38,11 @@ public partial class PageSetupModPresets : MyPageRight
 	private void OnPageEnter()
 	{
 		PanBack.ScrollToHome();
+		Refresh();
+	}
 
+	public void Refresh()
+	{
 		try
 		{
 			Reload(SelectedPreset?.Name);
@@ -51,6 +55,7 @@ public partial class PageSetupModPresets : MyPageRight
 
 	private void Reload(string selectedName = null)
 	{
+		string previousName = SelectedPreset?.Name;
 		_presets = ModPresetStore.Load();
 		_reloading = true;
 		try
@@ -68,6 +73,10 @@ public partial class PageSetupModPresets : MyPageRight
 		{
 			_reloading = false;
 		}
+		if (!string.Equals(previousName, SelectedPreset?.Name, StringComparison.OrdinalIgnoreCase))
+		{
+			ResetFilters();
+		}
 		RefreshMods();
 	}
 
@@ -75,16 +84,22 @@ public partial class PageSetupModPresets : MyPageRight
 	{
 		if (!_reloading && PanMods != null)
 		{
-			_changingSelection = true;
-			try
-			{
-				BtnFilterAll.SetChecked(true, raiseByMouse: false, anime: false);
-			}
-			finally
-			{
-				_changingSelection = false;
-			}
+			ResetFilters();
 			RefreshMods();
+		}
+	}
+
+	private void ResetFilters()
+	{
+		_changingSelection = true;
+		try
+		{
+			SearchMods.Text = "";
+			BtnFilterAll.SetChecked(true, raiseByMouse: false, anime: false);
+		}
+		finally
+		{
+			_changingSelection = false;
 		}
 	}
 
@@ -208,10 +223,16 @@ public partial class PageSetupModPresets : MyPageRight
 
 	private void OnPreviewKeyDown(object sender, KeyEventArgs e)
 	{
+		if (ComboModPreset.IsDropDownOpen) return;
 		if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.Control &&
-			e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
+			(e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase || SearchMods.Text.Length == 0))
 		{
 			ChangeSelection(true);
+			e.Handled = true;
+		}
+		else if (e.Key == Key.Escape && _shownSelectionCount != 0)
+		{
+			ChangeSelection(false);
 			e.Handled = true;
 		}
 	}
@@ -242,7 +263,9 @@ public partial class PageSetupModPresets : MyPageRight
 		BtnCreatePreset.ColorType = preset == null ? MyButton.ColorState.Highlight : MyButton.ColorState.Normal;
 		BtnSelectAll.IsEnabled = visible > 0;
 		BtnSelectAll.Text = visible > 0 && selected == visible ? "取消全选" : "全选";
-		BtnInstall.IsEnabled = !_installing && preset?.Mods.Count > 0;
+		BtnInstall.IsEnabled = !_installing && visible > 0;
+		BtnInstall.Text = selected > 0 ? "安装所选" : visible < preset?.Mods.Count ? "安装筛选结果" : "安装全部";
+		BtnInstallSelected.IsEnabled = !_installing && selected > 0;
 		if (selected > 0)
 		{
 			LabSelect.Text = $"已选择 {selected} 个 Mod";
@@ -326,11 +349,13 @@ public partial class PageSetupModPresets : MyPageRight
 		}
 	}
 
+	private ModPresetEntry[] SelectedMods => PanMods.Children.OfType<MyListItem>()
+		.Where(row => row.Checked).Select(row => (ModPresetEntry)row.Tag).ToArray();
+
 	private void RemoveClick(object sender, ModBase.RouteEventArgs e)
 	{
 		var preset = SelectedPreset;
-		var mods = PanMods.Children.OfType<MyListItem>().Where(row => row.Checked)
-			.Select(row => (ModPresetEntry)row.Tag).ToArray();
+		var mods = SelectedMods;
 		if (preset == null || mods.Length == 0)
 		{
 			return;
@@ -347,13 +372,25 @@ public partial class PageSetupModPresets : MyPageRight
 		}
 	}
 
-	private async void InstallClick(object sender, MouseButtonEventArgs e)
+	private void InstallClick(object sender, MouseButtonEventArgs e) => Install(selectedOnly: false);
+
+	private void InstallSelectedClick(object sender, ModBase.RouteEventArgs e) => Install(selectedOnly: true);
+
+	private ModPreset GetInstallPreset(bool selectedOnly)
 	{
 		var preset = SelectedPreset;
-		if (_installing || preset == null || preset.Mods.Count == 0)
-		{
-			return;
-		}
+		if (preset == null) return null;
+		var entries = SelectedMods;
+		if (!selectedOnly && entries.Length == 0)
+			entries = PanMods.Children.OfType<MyListItem>().Select(row => (ModPresetEntry)row.Tag).ToArray();
+		return entries.Length == 0 ? null : new ModPreset(preset.Name, entries);
+	}
+
+	private async void Install(bool selectedOnly)
+	{
+		if (_installing) return;
+		var preset = GetInstallPreset(selectedOnly);
+		if (preset == null) return;
 		_installing = true;
 		RefreshActions();
 		try
